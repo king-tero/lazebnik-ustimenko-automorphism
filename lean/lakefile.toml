@@ -1,0 +1,17 @@
+name = "quintero_symmetries"
+version = "1.0.0"
+keywords = ["math", "combinatorics", "graph-theory", "finite-fields", "lean4"]
+defaultTargets = ["Fan"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Fan"

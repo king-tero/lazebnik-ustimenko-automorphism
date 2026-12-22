@@ -1,0 +1,731 @@
+structure Fan.Acts.{u_1} {F : Type u_1} [Field F] (r : ℕ) (E W : Ustimenko.Frame F) (s m u : F) : Prop
+number of parameters: 8
+fields:
+  Fan.Acts.u_ne : u ≠ 0
+  Fan.Acts.det : W.det = 1
+  Fan.Acts.A : W.a = E.a + PowerSeries.C (s * u) * PowerSeries.X ^ r
+  Fan.Acts.B : W.b = E.b + PowerSeries.C m * E.a
+  Fan.Acts.Cc : W.c = E.c + PowerSeries.C u * PowerSeries.X ^ r
+  Fan.Acts.D : W.d = E.d + PowerSeries.C m * E.c
+  Fan.Acts.lead : (PowerSeries.coeff (r - 1)) W.d ≠ 0
+  Fan.Acts.link : (PowerSeries.coeff (r - 1)) W.b = s * (PowerSeries.coeff (r - 1)) W.d
+  Fan.Acts.next : (PowerSeries.coeff (r - 1)) W.c = 0 → (PowerSeries.coeff (r - 2)) W.d ≠ 0
+constructor:
+  Fan.Acts.mk.{u_1} {F : Type u_1} [Field F] {r : ℕ} {E W : Ustimenko.Frame F} {s m u : F} (u_ne : u ≠ 0)
+    (det : W.det = 1) (A : W.a = E.a + PowerSeries.C (s * u) * PowerSeries.X ^ r)
+    (B : W.b = E.b + PowerSeries.C m * E.a) (Cc : W.c = E.c + PowerSeries.C u * PowerSeries.X ^ r)
+    (D : W.d = E.d + PowerSeries.C m * E.c) (lead : (PowerSeries.coeff (r - 1)) W.d ≠ 0)
+    (link : (PowerSeries.coeff (r - 1)) W.b = s * (PowerSeries.coeff (r - 1)) W.d)
+    (next : (PowerSeries.coeff (r - 1)) W.c = 0 → (PowerSeries.coeff (r - 2)) W.d ≠ 0) : Fan.Acts r E W s m u
+def Fan.AllLabels.{u_2} : (F : Type u_2) → [Field F] → ℕ → ℕ → Bool → Prop :=
+fun (F : Type u_2) [Field F] (r k : ℕ) (p : Bool) =>
+  ∃ (z : Ustimenko.Vertex F k),
+    (∀ (s : F), ∃ (l : List F), Fan.Good r l ∧ Fan.finish k p s l = z) ∧
+      ∀ (m : F), ∃ (s : F) (l : List F), Fan.Good r l ∧ Fan.lastLabel p s l = m ∧ Fan.finish k p s l = z
+def Fan.AllWords.{u_2} : (F : Type u_2) → [Field F] → ℕ → Bool → Prop :=
+fun (F : Type u_2) [Field F] (r : ℕ) (p : Bool) =>
+  ∃ (E : Ustimenko.Frame F),
+    (∀ (s : F), ∃ (l : List F), Fan.Good r l ∧ Fan.Seen r p (Fan.pin s l) E) ∧
+      ∀ (m : F), ∃ (s : F) (l : List F), Fan.Good r l ∧ (Fan.beam s l).m = m ∧ Fan.Seen r p (Fan.pin s l) E
+def Fan.Arm.{u_1} : {F : Type u_1} →
+  [Field F] →
+    {k : ℕ} →
+      ℕ →
+        Ustimenko.Vertex F k →
+          Ustimenko.Vertex F k → Ustimenko.Vertex F k → Ustimenko.Vertex F k → Ustimenko.Vertex F k → Prop :=
+fun {F : Type u_1} [Field F] {k : ℕ} (r : ℕ) (v w x y z : Ustimenko.Vertex F k) =>
+  (Ustimenko.graph F k).Adj v w ∧ v ≠ x ∧ Fan.Route (Ustimenko.graph F k) w x (2 * r - 2) y z
+@[reducible] def Fan.Auto.{u_1} : (F : Type u_1) → [Field F] → ℕ → Type u_1 :=
+fun (F : Type u_1) [Field F] (k : ℕ) => Ustimenko.graph F k ≃g Ustimenko.graph F k
+def Fan.Below.{u_1} : {F : Type u_1} → [Field F] → ℕ → PowerSeries F → Prop :=
+fun {F : Type u_1} [Field F] (r : ℕ) (f : PowerSeries F) => ∀ (j : ℕ), r ≤ j → (PowerSeries.coeff j) f = 0
+structure Fan.Box.{u_1} {F : Type u_1} [Field F] (r : ℕ) (E : Ustimenko.Frame F) : Prop
+number of parameters: 4
+fields:
+  Fan.Box.valid : E.valid
+  Fan.Box.A : Fan.Below r E.a
+  Fan.Box.B : Fan.Below r E.b
+  Fan.Box.Cc : Fan.Below r E.c
+  Fan.Box.D : Fan.Below r E.d
+constructor:
+  Fan.Box.mk.{u_1} {F : Type u_1} [Field F] {r : ℕ} {E : Ustimenko.Frame F} (valid : E.valid) (A : Fan.Below r E.a)
+    (B : Fan.Below r E.b) (Cc : Fan.Below r E.c) (D : Fan.Below r E.d) : Fan.Box r E
+def Fan.EqualFlag.{u_1} : {F : Type u_1} → [inst : Field F] → ℕ → Ustimenko.Frame F → Ustimenko.Frame F → Prop :=
+fun {F : Type u_1} [Field F] (k : ℕ) (u v : Ustimenko.Frame F) => ∀ (p : Bool), u.endpt k p = v.endpt k p
+def Fan.FlagJet.{u_1} : {F : Type u_1} → [inst : Field F] → ℕ → Ustimenko.Frame F → Ustimenko.Frame F → Prop :=
+fun {F : Type u_1} [Field F] (k : ℕ) (u v : Ustimenko.Frame F) =>
+  (∀ (j : ℕ), 4 * j ≤ k + 2 → (PowerSeries.coeff j) u.a = (PowerSeries.coeff j) v.a) ∧
+    (∀ (j : ℕ), 4 * j ≤ k → (PowerSeries.coeff j) u.b = (PowerSeries.coeff j) v.b) ∧
+      (∀ (j : ℕ), 4 * j ≤ k + 5 → (PowerSeries.coeff j) u.c = (PowerSeries.coeff j) v.c) ∧
+        ∀ (j : ℕ), 4 * j ≤ k + 3 → (PowerSeries.coeff j) u.d = (PowerSeries.coeff j) v.d
+def Fan.Flip.{u_1} : {F : Type u_1} → [inst : Field F] → {k : ℕ} → Fan.Auto F k → Prop :=
+fun {F : Type u_1} [Field F] {k : ℕ} (f : Fan.Auto F k) => ∀ (p : Bool), f (Fan.root F k p) = Fan.root F k !p
+inductive Fan.Generated.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → Prop
+number of parameters: 2
+constructors:
+Fan.Generated.start : ∀ {F : Type u_1} [inst : Field F], Fan.Generated (Ustimenko.identityFrame F)
+Fan.Generated.next : ∀ {F : Type u_1} [inst : Field F] {w : Ustimenko.Frame F},
+  Fan.Generated w → ∀ (p : Bool) (a : F), Fan.Generated (w.step p a)
+def Fan.Global.{u_1} : {F : Type u_1} → [inst : Field F] → {k : ℕ} → Fan.Auto F k → Prop :=
+fun {F : Type u_1} [Field F] {k : ℕ} (f : Fan.Auto F k) =>
+  ∀ {w : Ustimenko.Frame F},
+    Fan.Generated w → ∀ (p : Bool), Fan.label (f (w.endpt k !p)) = Fan.change f p (Fan.label (w.endpt k !p))
+def Fan.Good.{u_1} : {F : Type u_1} → [Field F] → ℕ → List F → Prop :=
+fun {F : Type u_1} [Field F] (r : ℕ) (l : List F) => l.length = 2 * r - 1 ∧ ∀ a ∈ l, a ≠ 0
+def Fan.HasFan.{u_1} : {V : Type u_1} → SimpleGraph V → ℕ → V → Prop :=
+fun {V : Type u_1} (G : SimpleGraph V) (n : ℕ) (v : V) =>
+  ∃ (z : V),
+    (∀ (w : V), G.Adj v w → ∃ (y : V), Fan.Route G v w n y z) ∧ ∀ (y : V), G.Adj y z → ∃ (w : V), Fan.Route G v w n y z
+structure Fan.High.{u_1} {F : Type u_1} [Field F] (n : ℕ) (w : Ustimenko.Frame F) (d x : F) : Prop
+number of parameters: 6
+fields:
+  Fan.High.A : Fan.ModX (n + 1) w.a (1 + PowerSeries.C (x * d) * PowerSeries.X ^ n)
+  Fan.High.D : Fan.ModX (n + 1) w.d (1 + PowerSeries.C (x * d) * PowerSeries.X ^ n)
+  Fan.High.B : Fan.ModX (n + 1) w.b (PowerSeries.C (x ^ 2 * d) * PowerSeries.X ^ n)
+  Fan.High.Cc : Fan.ModX (n + 2) w.c 0
+constructor:
+  Fan.High.mk.{u_1} {F : Type u_1} [Field F] {n : ℕ} {w : Ustimenko.Frame F} {d x : F}
+    (A : Fan.ModX (n + 1) w.a (1 + PowerSeries.C (x * d) * PowerSeries.X ^ n))
+    (D : Fan.ModX (n + 1) w.d (1 + PowerSeries.C (x * d) * PowerSeries.X ^ n))
+    (B : Fan.ModX (n + 1) w.b (PowerSeries.C (x ^ 2 * d) * PowerSeries.X ^ n)) (Cc : Fan.ModX (n + 2) w.c 0) :
+    Fan.High n w d x
+def Fan.Local.{u_1} : {F : Type u_1} → [inst : Field F] → {k : ℕ} → Fan.Auto F k → Prop :=
+fun {F : Type u_1} [Field F] {k : ℕ} (f : Fan.Auto F k) =>
+  ∀ {w x u y : Ustimenko.Vertex F k},
+    (Ustimenko.graph F k).Adj (Fan.root F k true) w →
+      (Ustimenko.graph F k).Adj w x →
+        (Ustimenko.graph F k).Adj (Fan.root F k true) u →
+          (Ustimenko.graph F k).Adj u y → Fan.label x = Fan.label y → Fan.label (f x) = Fan.label (f y)
+structure Fan.Low.{u_1} {F : Type u_1} [Field F] (n : ℕ) (w : Ustimenko.Frame F) (d : F) : Prop
+number of parameters: 5
+fields:
+  Fan.Low.A : Fan.ModX (n - 1) w.a 1
+  Fan.Low.D : Fan.ModX (n - 1) w.d 1
+  Fan.Low.B : Fan.ModX n w.b 0
+  Fan.Low.Cc : Fan.ModX (n + 1) w.c (PowerSeries.C d * PowerSeries.X ^ n)
+constructor:
+  Fan.Low.mk.{u_1} {F : Type u_1} [Field F] {n : ℕ} {w : Ustimenko.Frame F} {d : F} (A : Fan.ModX (n - 1) w.a 1)
+    (D : Fan.ModX (n - 1) w.d 1) (B : Fan.ModX n w.b 0)
+    (Cc : Fan.ModX (n + 1) w.c (PowerSeries.C d * PowerSeries.X ^ n)) : Fan.Low n w d
+def Fan.Mirror.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → Ustimenko.Frame F → Prop :=
+fun {F : Type u_1} [Field F] (w v : Ustimenko.Frame F) =>
+  v.a = w.d ∧ v.d = w.a ∧ v.c = PowerSeries.X * w.b ∧ w.c = PowerSeries.X * v.b
+def Fan.ModX.{u_1} : {F : Type u_1} → [Field F] → ℕ → PowerSeries F → PowerSeries F → Prop :=
+fun {F : Type u_1} [Field F] (n : ℕ) (a b : PowerSeries F) => ∃ (e : PowerSeries F), a = b + PowerSeries.X ^ n * e
+def Fan.Respects.{u_1} : {F : Type u_1} → [Field F] → ℕ → (F → F) → (F → F) → Prop :=
+fun {F : Type u_1} [Field F] (r : ℕ) (τ σ : F → F) =>
+  ∀ {u v w z : Ustimenko.Frame F},
+    Fan.Together τ σ u v → Fan.Together τ σ w z → Fan.Seen r true u w → Fan.Seen r false v z
+inductive Fan.Route.{u_1} : {V : Type u_1} → SimpleGraph V → V → V → ℕ → V → V → Prop
+number of parameters: 2
+constructors:
+Fan.Route.stop : ∀ {V : Type u_1} {G : SimpleGraph V} {v w : V}, G.Adj v w → Fan.Route G v w 0 v w
+Fan.Route.more : ∀ {V : Type u_1} {G : SimpleGraph V} {v w x y z : V} {n : ℕ},
+  G.Adj v w → v ≠ x → Fan.Route G w x n y z → Fan.Route G v w (n + 1) y z
+def Fan.Seen.{u_1} : {F : Type u_1} → [inst : Field F] → ℕ → Bool → Ustimenko.Frame F → Ustimenko.Frame F → Prop :=
+fun {F : Type u_1} [Field F] (r : ℕ) (p : Bool) (g h : Ustimenko.Frame F) =>
+  (∀ j < r, (PowerSeries.coeff j) g.a = (PowerSeries.coeff j) h.a) ∧
+    (∀ j < if p = true then r - 1 else r, (PowerSeries.coeff j) g.b = (PowerSeries.coeff j) h.b) ∧
+      (∀ j < if p = true then r + 1 else r, (PowerSeries.coeff j) g.c = (PowerSeries.coeff j) h.c) ∧
+        ∀ j < r, (PowerSeries.coeff j) g.d = (PowerSeries.coeff j) h.d
+def Fan.Through.{u_1} : {F : Type u_1} → [Field F] → {k : ℕ} → ℕ → Ustimenko.Vertex F k → Ustimenko.Vertex F k → Prop :=
+fun {F : Type u_1} [Field F] {k : ℕ} (r : ℕ) (v z : Ustimenko.Vertex F k) =>
+  (∀ (w : Ustimenko.Vertex F k),
+      (Ustimenko.graph F k).Adj v w →
+        ∃ (y : Ustimenko.Vertex F k), Fan.Route (Ustimenko.graph F k) v w (2 * r - 1) y z) ∧
+    ∀ (y : Ustimenko.Vertex F k),
+      (Ustimenko.graph F k).Adj y z → ∃ (w : Ustimenko.Vertex F k), Fan.Route (Ustimenko.graph F k) v w (2 * r - 1) y z
+inductive Fan.Together.{u_1} : {F : Type u_1} →
+  [inst : Field F] → (F → F) → (F → F) → Ustimenko.Frame F → Ustimenko.Frame F → Prop
+number of parameters: 4
+constructors:
+Fan.Together.start : ∀ {F : Type u_1} [inst : Field F] {τ σ : F → F},
+  Fan.Together τ σ (Ustimenko.identityFrame F) (Ustimenko.identityFrame F)
+Fan.Together.upper : ∀ {F : Type u_1} [inst : Field F] {τ σ : F → F} {w v : Ustimenko.Frame F},
+  Fan.Together τ σ w v → ∀ (x : F), Fan.Together τ σ (w.upper x) (v.upper (τ x))
+Fan.Together.lower : ∀ {F : Type u_1} [inst : Field F] {τ σ : F → F} {w v : Ustimenko.Frame F},
+  Fan.Together τ σ w v → ∀ (x : F), Fan.Together τ σ (w.lower x) (v.lower (σ x))
+def Fan.UniformTail.{u_1} : {F : Type u_1} → [Field F] → ℕ → List F → F → Prop :=
+fun {F : Type u_1} [Field F] (r : ℕ) (l : List F) (d : F) =>
+  Fan.Good r l ∧ ∀ (s : F), Fan.Seen r true (Fan.pin s l) (Fan.pin 0 l) ∧ (Fan.beam s l).m = s + d
+def Fan.beam.{u_1} : {F : Type u_1} → [inst : Field F] → F → List F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (s : F) (l : List F) => (Ustimenko.identityFrame F).word true (s :: l)
+def Fan.bracket.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → Ustimenko.Frame F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (u v : Ustimenko.Frame F) => ((u.product v).product (Fan.revMat u)).product (Fan.revMat v)
+def Fan.change.{u_1} : {F : Type u_1} → [inst : Field F] → {k : ℕ} → Fan.Auto F k → Bool → F → F :=
+fun {F : Type u_1} [Field F] {k : ℕ} (f : Fan.Auto F k) (p : Bool) (a : F) => Fan.label (f (Fan.first p a))
+def Fan.edgeTransitive.{u_1} : {V : Type u_1} → SimpleGraph V → Prop :=
+fun {V : Type u_1} (G : SimpleGraph V) =>
+  ∀ (x y u v : V), G.Adj x y → G.Adj u v → ∃ (f : G ≃g G), f x = u ∧ f y = v ∨ f x = v ∧ f y = u
+def Fan.finish.{u_1} : {F : Type u_1} → [Field F] → (k : ℕ) → Bool → F → List F → Ustimenko.Vertex F k :=
+fun {F : Type u_1} [Field F] (k : ℕ) (p : Bool) (s : F) (l : List F) =>
+  ((Ustimenko.identityFrame F).word p (s :: l)).endpt k p
+def Fan.first.{u_1} : {F : Type u_1} → [Field F] → {k : ℕ} → Bool → F → Ustimenko.Vertex F k :=
+fun {F : Type u_1} [Field F] {k : ℕ} (p : Bool) (s : F) => ((Ustimenko.identityFrame F).step p s).endpt k !p
+def Fan.label.{u_1} : {F : Type u_1} → [Field F] → {k : ℕ} → Ustimenko.Vertex F k → F :=
+fun {F : Type u_1} [Field F] {k : ℕ} (v : Ustimenko.Vertex F k) =>
+  match v with
+  | Sum.inl v => Ustimenko.extend v 1
+  | Sum.inr v => Ustimenko.extend v 1
+def Fan.lastLabel.{u_1} : {F : Type u_1} → [Field F] → Bool → F → List F → F :=
+fun {F : Type u_1} [Field F] (p : Bool) (s : F) (l : List F) =>
+  have w := (Ustimenko.identityFrame F).word p (s :: l);
+  if p = true then w.m else w.x
+def Fan.lowStart.{u_1} : {F : Type u_1} → [inst : Field F] → F → F → F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (a b c : F) =>
+  Fan.bracket (Fan.bracket ((Ustimenko.identityFrame F).lower b) ((Ustimenko.identityFrame F).upper a))
+    ((Ustimenko.identityFrame F).lower c)
+def Fan.neighbors.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} →
+    (C : G.ConnectedComponent) → (x : ↥C) → ↑(C.toSimpleGraph.neighborSet x) ≃ ↑(G.neighborSet ↑x) :=
+fun {V : Type u_1} {G : SimpleGraph V} (C : G.ConnectedComponent) (x : ↥C) =>
+  { toFun := fun (w : ↑(C.toSimpleGraph.neighborSet x)) => ⟨↑↑w, ⋯⟩,
+    invFun := fun (w : ↑(G.neighborSet ↑x)) => ⟨⟨↑w, ⋯⟩, ⋯⟩, left_inv := ⋯, right_inv := ⋯ }
+def Fan.pin.{u_1} : {F : Type u_1} → [inst : Field F] → F → List F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (s : F) (l : List F) => (Fan.beam s l).upper (-(Fan.beam s l).m)
+def Fan.revMat.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) => { a := w.d, b := w.b, c := w.c, d := w.a }
+def Fan.root.{u_2} : (F : Type u_2) → [Field F] → (k : ℕ) → Bool → Ustimenko.Vertex F k :=
+fun (F : Type u_2) [Field F] (k : ℕ) (p : Bool) => (Ustimenko.identityFrame F).endpt k p
+def Fan.semisymmetric.{u_1} : {V : Type u_1} → SimpleGraph V → ℕ → Prop :=
+fun {V : Type u_1} (G : SimpleGraph V) (q : ℕ) =>
+  (∀ (x : V), Nat.card ↑(G.neighborSet x) = q) ∧ Fan.edgeTransitive G ∧ ¬Fan.vertexTransitive G
+def Fan.vertexTransitive.{u_1} : {V : Type u_1} → SimpleGraph V → Prop :=
+fun {V : Type u_1} (G : SimpleGraph V) => ∀ (x y : V), ∃ (f : G ≃g G), f x = y
+def Ustimenko.Agree.{u_1} : {F : Type u_1} → ℕ → (ℕ → F) → (ℕ → F) → Prop :=
+fun {F : Type u_1} (k : ℕ) (p p' : ℕ → F) => ∀ (i : ℕ), 1 ≤ i → i ≤ k → p i = p' i
+structure Ustimenko.Frame.{u_1} (F : Type u_1) [Field F] : Type u_1
+number of parameters: 2
+fields:
+  Ustimenko.Frame.a : PowerSeries F
+  Ustimenko.Frame.b : PowerSeries F
+  Ustimenko.Frame.c : PowerSeries F
+  Ustimenko.Frame.d : PowerSeries F
+constructor:
+  Ustimenko.Frame.mk.{u_1} {F : Type u_1} [Field F] (a b c d : PowerSeries F) : Ustimenko.Frame F
+def Ustimenko.Frame.SameBottom.{u_1} : {F : Type u_1} →
+  [inst : Field F] → ℕ → Ustimenko.Frame F → Ustimenko.Frame F → Prop :=
+fun {F : Type u_1} [Field F] (N : ℕ) (w v : Ustimenko.Frame F) =>
+  (∀ (j : ℕ), 2 * j ≤ N → (PowerSeries.coeff j) w.c = (PowerSeries.coeff j) v.c) ∧
+    ∀ (j : ℕ), 2 * j < N → (PowerSeries.coeff j) w.d = (PowerSeries.coeff j) v.d
+def Ustimenko.Frame.balanced.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → Prop :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) =>
+  w.valid ∧ (PowerSeries.coeff 1) w.a + (PowerSeries.coeff 1) w.d = w.x * w.m
+def Ustimenko.Frame.cut.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → (n : ℕ) → Ustimenko.Jet F n :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (n : ℕ) (i : Fin n) =>
+  ((PowerSeries.coeff ↑i) w.a, (PowerSeries.coeff ↑i) w.b, (PowerSeries.coeff ↑i) w.c, (PowerSeries.coeff ↑i) w.d)
+def Ustimenko.Frame.det.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → PowerSeries F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) => w.a * w.d - w.b * w.c
+def Ustimenko.Frame.endpt.{u_1} : {F : Type u_1} →
+  [inst : Field F] → Ustimenko.Frame F → (k : ℕ) → Bool → Ustimenko.Vertex F k :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (k : ℕ) (u : Bool) =>
+  if u = true then Sum.inl (Ustimenko.restrict k w.point) else Sum.inr (Ustimenko.restrict k w.line)
+def Ustimenko.Frame.line.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → ℕ → F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (i : ℕ) =>
+  if i = 1 then w.m
+  else
+    match i % 4 with
+    | 0 => (PowerSeries.coeff (i / 4)) w.b
+    | 1 => (PowerSeries.coeff (i / 4 + 1)) w.d
+    | 2 => w.x * (PowerSeries.coeff (i / 4)) w.b - (PowerSeries.coeff (i / 4 + 1)) w.a
+    | x => w.x * (PowerSeries.coeff (i / 4 + 1)) w.d - (PowerSeries.coeff (i / 4 + 2)) w.c
+def Ustimenko.Frame.lower.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (s : F) =>
+  { a := w.a + PowerSeries.X * (PowerSeries.C s * w.b), b := w.b, c := w.c + PowerSeries.X * (PowerSeries.C s * w.d),
+    d := w.d }
+def Ustimenko.Frame.m.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) => (PowerSeries.coeff 0) w.b
+def Ustimenko.Frame.pack.{u_1} : {F : Type u_1} → [inst : Field F] → (ℕ → F) → (ℕ → F) → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (p l : ℕ → F) =>
+  { a := PowerSeries.mk fun (n : ℕ) => if n = 0 then 1 else p (4 * n - 2),
+    b := PowerSeries.mk fun (n : ℕ) => if n = 0 then l 1 else l (4 * n),
+    c := PowerSeries.mk fun (n : ℕ) => if n = 0 then 0 else if n = 1 then p 1 else p (4 * n - 5),
+    d := PowerSeries.mk fun (n : ℕ) => if n = 0 then 1 else if n = 1 then p 1 * l 1 - p 2 else l (4 * n - 3) }
+def Ustimenko.Frame.point.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → ℕ → F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (i : ℕ) =>
+  if i = 1 then w.x
+  else
+    match i % 4 with
+    | 0 => w.m * (PowerSeries.coeff (i / 4)) w.a - (PowerSeries.coeff (i / 4)) w.b
+    | 1 => w.m * (PowerSeries.coeff (i / 4 + 1)) w.c - (PowerSeries.coeff (i / 4 + 1)) w.d
+    | 2 => (PowerSeries.coeff (i / 4 + 1)) w.a
+    | x => (PowerSeries.coeff (i / 4 + 2)) w.c
+def Ustimenko.Frame.product.{u_1} : {F : Type u_1} →
+  [inst : Field F] → Ustimenko.Frame F → Ustimenko.Frame F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (w v : Ustimenko.Frame F) =>
+  { a := w.a * v.a + w.b * v.c, b := w.a * v.b + w.b * v.d, c := w.c * v.a + w.d * v.c, d := w.c * v.b + w.d * v.d }
+def Ustimenko.Frame.step.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → Bool → F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (u : Bool) (s : F) => if u = true then w.upper s else w.lower s
+def Ustimenko.Frame.upper.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (s : F) =>
+  { a := w.a, b := w.b + PowerSeries.C s * w.a, c := w.c, d := w.d + PowerSeries.C s * w.c }
+def Ustimenko.Frame.valid.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → Prop :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) =>
+  (PowerSeries.coeff 0) w.a = 1 ∧ (PowerSeries.coeff 0) w.c = 0 ∧ (PowerSeries.coeff 0) w.d = 1
+def Ustimenko.Frame.word.{u_1} : {F : Type u_1} →
+  [inst : Field F] → Ustimenko.Frame F → Bool → List F → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (u : Bool) (x : List F) =>
+  List.brecOn (motive := fun (x : List F) => Ustimenko.Frame F → Bool → Ustimenko.Frame F) x Ustimenko.Frame.word._f w u
+def Ustimenko.Frame.x.{u_1} : {F : Type u_1} → [inst : Field F] → Ustimenko.Frame F → F :=
+fun {F : Type u_1} [Field F] (w : Ustimenko.Frame F) => (PowerSeries.coeff 1) w.c
+def Ustimenko.Incident.{u_1} : {F : Type u_1} → [Field F] → ℕ → (ℕ → F) → (ℕ → F) → Prop :=
+fun {F : Type u_1} [Field F] (k : ℕ) (p l : ℕ → F) =>
+  (2 ≤ k → p 2 + l 2 = p 1 * l 1) ∧
+    (3 ≤ k → p 3 + l 3 = p 1 * l 2) ∧
+      (∀ (j : ℕ), 4 * j + 4 ≤ k → p (4 * j + 4) + l (4 * j + 4) = p (4 * j + 2) * l 1) ∧
+        (∀ (j : ℕ), 4 * j + 5 ≤ k → p (4 * j + 5) + l (4 * j + 5) = p (4 * j + 3) * l 1) ∧
+          (∀ (j : ℕ), 4 * j + 6 ≤ k → p (4 * j + 6) + l (4 * j + 6) = p 1 * l (4 * j + 4)) ∧
+            ∀ (j : ℕ), 4 * j + 7 ≤ k → p (4 * j + 7) + l (4 * j + 7) = p 1 * l (4 * j + 5)
+@[reducible] def Ustimenko.Jet.{u_1} : Type u_1 → ℕ → Type u_1 :=
+fun (F : Type u_1) (n : ℕ) => Fin n → F × F × F × F
+@[reducible] def Ustimenko.Vertex.{u_1} : Type u_1 → ℕ → Type u_1 :=
+fun (F : Type u_1) (k : ℕ) => (Fin k → F) ⊕ (Fin k → F)
+def Ustimenko.expand.{u_1} : {F : Type u_1} → [inst : Field F] → {n : ℕ} → Ustimenko.Jet F n → Ustimenko.Frame F :=
+fun {F : Type u_1} [Field F] {n : ℕ} (z : Ustimenko.Jet F n) =>
+  { a := PowerSeries.mk fun (i : ℕ) => if hi : i < n then (z ⟨i, hi⟩).1 else 0,
+    b := PowerSeries.mk fun (i : ℕ) => if hi : i < n then (z ⟨i, hi⟩).2.1 else 0,
+    c := PowerSeries.mk fun (i : ℕ) => if hi : i < n then (z ⟨i, hi⟩).2.2.1 else 0,
+    d := PowerSeries.mk fun (i : ℕ) => if hi : i < n then (z ⟨i, hi⟩).2.2.2 else 0 }
+def Ustimenko.extend.{u_1} : {F : Type u_1} → [Field F] → {k : ℕ} → (Fin k → F) → ℕ → F :=
+fun {F : Type u_1} [Field F] {k : ℕ} (p : Fin k → F) (i : ℕ) => if h : 1 ≤ i ∧ i ≤ k then p ⟨i - 1, ⋯⟩ else 0
+def Ustimenko.graph.{u_1} : (F : Type u_1) → [Field F] → (k : ℕ) → SimpleGraph (Ustimenko.Vertex F k) :=
+fun (F : Type u_1) [Field F] (k : ℕ) =>
+  {
+    Adj := fun (x x_1 : Ustimenko.Vertex F k) =>
+      match x, x_1 with
+      | Sum.inl p, Sum.inr l => Ustimenko.Incident k (Ustimenko.extend p) (Ustimenko.extend l)
+      | Sum.inr l, Sum.inl p => Ustimenko.Incident k (Ustimenko.extend p) (Ustimenko.extend l)
+      | x, x_2 => False,
+    symm := ⋯, loopless := ⋯ }
+def Ustimenko.identityFrame.{u_2} : (F : Type u_2) → [inst : Field F] → Ustimenko.Frame F :=
+fun (F : Type u_2) [Field F] => { a := 1, b := 0, c := 0, d := 1 }
+@[irreducible] def Ustimenko.neighborLine.{u_1} : {F : Type u_1} → [Field F] → (ℕ → F) → F → ℕ → F :=
+fun {F : Type u_1} [Field F] (p : ℕ → F) (m : F) =>
+  WellFounded.Nat.fix (fun (x : ℕ) => x)
+    fun (i : ℕ) (a : (y : ℕ) → InvImage (fun (x1 x2 : ℕ) => x1 < x2) (fun (x : ℕ) => x) y i → F) =>
+    if h : i ≤ 1 then m
+    else
+      if h : i = 2 then p 1 * m - p i
+      else
+        if h : i = 3 then p 1 * a 2 ⋯ - p i else if h : i % 4 < 2 then p (i - 2) * m - p i else p 1 * a (i - 2) ⋯ - p i
+@[irreducible] def Ustimenko.neighborPoint.{u_1} : {F : Type u_1} → [Field F] → (ℕ → F) → F → ℕ → F :=
+fun {F : Type u_1} [Field F] (l : ℕ → F) (x : F) =>
+  WellFounded.Nat.fix (fun (x : ℕ) => x)
+    fun (i : ℕ) (a : (y : ℕ) → InvImage (fun (x1 x2 : ℕ) => x1 < x2) (fun (x : ℕ) => x) y i → F) =>
+    if h : i ≤ 1 then x
+    else
+      if h : i = 2 then x * l 1 - l i
+      else if h : i = 3 then x * l 2 - l i else if h_1 : i % 4 < 2 then a (i - 2) ⋯ * l 1 - l i else x * l (i - 2) - l i
+def Ustimenko.restrict.{u_1} : {F : Type u_1} → (k : ℕ) → (ℕ → F) → Fin k → F :=
+fun {F : Type u_1} (k : ℕ) (p : ℕ → F) (i : Fin k) => p (↑i + 1)
+def Ustimenko.side : Bool → ℕ → Bool :=
+fun (u : Bool) (n : ℕ) => if n % 2 = 0 then u else !u
+Fan.Arm.map.{u_1} {F : Type u_1} [Field F] {k r : ℕ} {v w x y z : Ustimenko.Vertex F k} (f : Fan.Auto F k)
+  (h : Fan.Arm r v w x y z) : Fan.Arm r (f v) (f w) (f x) (f y) (f z)
+Fan.Flip.inverse.{u_1} {F : Type u_1} [Field F] {k : ℕ} {f : Fan.Auto F k} (hf : Fan.Flip f) :
+  Fan.Flip (SimpleGraph.Iso.symm f)
+Fan.Generated.balanced.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : Fan.Generated w) : w.balanced
+Fan.Generated.det.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : Fan.Generated w) : w.det = 1
+Fan.Generated.word.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : Fan.Generated w) (p : Bool)
+  (l : List F) : Fan.Generated (w.word p l)
+Fan.HasFan.map.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {x : V} (f : G ≃g G) (h : Fan.HasFan G n x) :
+  Fan.HasFan G n (f x)
+Fan.High.down.{u_1} {F : Type u_1} [Field F] [CharP F 2] {n : ℕ} {w : Ustimenko.Frame F} {d x : F}
+  (h : Fan.High n w d x) (hn : 3 ≤ n) (hw : w.det = 1) (y : F) :
+  Fan.Low (n + 2) (Fan.bracket w ((Ustimenko.identityFrame F).lower y)) (y ^ 2 * (x ^ 2 * d))
+Fan.High.hidden.{u_1} {F : Type u_1} [Field F] {n : ℕ} {u v : Ustimenko.Frame F} {a b x y : F} (hu : Fan.High n u a x)
+  (hv : Fan.High n v b y) (h : x * a = y * b) : Fan.Seen (n + 1) true u v
+Fan.High.visible.{u_1} {F : Type u_1} [Field F] {n : ℕ} {u v : Ustimenko.Frame F} {a b x y : F} (hu : Fan.High n u a x)
+  (hv : Fan.High n v b y) (hx : x ≠ 0) (ha : a ≠ 0) (he : Fan.Seen (n + 1) false u v) : x = y
+Fan.Low.up.{u_1} {F : Type u_1} [Field F] [CharP F 2] {n : ℕ} {w : Ustimenko.Frame F} {d : F} (h : Fan.Low n w d)
+  (hn : 3 ≤ n) (hw : w.det = 1) (x : F) : Fan.High n (Fan.bracket w ((Ustimenko.identityFrame F).upper x)) d x
+Fan.Route.map.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {x y z w : V} (f : G ≃g G) (h : Fan.Route G x y n z w) :
+  Fan.Route G (f x) (f y) n (f z) (f w)
+Fan.Through.map.{u_1} {F : Type u_1} [Field F] {k r : ℕ} {v z : Ustimenko.Vertex F k} (f : Fan.Auto F k)
+  (h : Fan.Through r v z) : Fan.Through r (f v) (f z)
+Fan.Together.bracket.{u_1} {F : Type u_1} [Field F] {τ σ : F → F} {u v w z : Ustimenko.Frame F}
+  (h : Fan.Together τ σ u v) (g : Fan.Together τ σ w z) : Fan.Together τ σ (Fan.bracket u w) (Fan.bracket v z)
+Fan.Together.det.{u_1} {F : Type u_1} [Field F] {τ σ : F → F} {u v : Ustimenko.Frame F} (h : Fan.Together τ σ u v) :
+  u.det = 1 ∧ v.det = 1
+Fan.Together.product.{u_1} {F : Type u_1} [Field F] {τ σ : F → F} {u v w z : Ustimenko.Frame F}
+  (h : Fan.Together τ σ u v) (g : Fan.Together τ σ w z) : Fan.Together τ σ (u.product w) (v.product z)
+Fan.Together.rev.{u_1} {F : Type u_1} [Field F] {τ σ : F → F} {u v : Ustimenko.Frame F} (h : Fan.Together τ σ u v) :
+  Fan.Together τ σ (Fan.revMat u) (Fan.revMat v)
+Fan.UniformTail.ray.{u_1} {F : Type u_1} [Field F] {r : ℕ} {l : List F} {d : F} (hr : 3 ≤ r)
+  {w x : Ustimenko.Vertex F (4 * r - 5)} (h : Fan.UniformTail r (Fan.label x :: l) d)
+  (hw : (Ustimenko.graph F (4 * r - 5)).Adj (Fan.root F (4 * r - 5) true) w)
+  (hx : (Ustimenko.graph F (4 * r - 5)).Adj w x) :
+  Fan.Arm r (Fan.root F (4 * r - 5) true) w x ((Fan.beam (Fan.label w) (Fan.label x :: l)).endpt (4 * r - 5) false)
+    (Fan.finish (4 * r - 5) true 0 (Fan.label x :: l))
+Fan.UniformTail.through.{u_1} {F : Type u_1} [Field F] {r : ℕ} {l : List F} {d : F} (hr : 3 ≤ r)
+  (h : Fan.UniformTail r l d) : Fan.Through r (Fan.root F (4 * r - 5) true) (Fan.finish (4 * r - 5) true 0 l)
+Fan.adj_flip.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : w.balanced) (u : Bool) (k : ℕ) :
+  (Ustimenko.graph F k).Adj (w.endpt k u) (w.endpt k !u)
+Fan.adj_line.{u_2} {F : Type u_2} [Field F] {k : ℕ} (l : Fin k → F) (x : F) :
+  (Ustimenko.graph F k).Adj (Sum.inl (Ustimenko.restrict k (Ustimenko.neighborPoint (Ustimenko.extend l) x)))
+    (Sum.inr l)
+Fan.adj_point.{u_2} {F : Type u_2} [Field F] {k : ℕ} (p : Fin k → F) (m : F) :
+  (Ustimenko.graph F k).Adj (Sum.inl p) (Sum.inr (Ustimenko.restrict k (Ustimenko.neighborLine (Ustimenko.extend p) m)))
+Fan.adj_step.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : w.balanced) (u : Bool) (s : F) (k : ℕ) :
+  (Ustimenko.graph F k).Adj (w.endpt k u) ((w.step u s).endpt k !u)
+Fan.arm_iff.{u_1} {F : Type u_1} [Field F] {k r : ℕ} (hr : 2 ≤ r) (hk : 1 ≤ k) (p : Bool)
+  (w x y z : Ustimenko.Vertex F k) :
+  Fan.Arm r (Fan.root F k p) w x y z ↔
+    ∃ (l : List F),
+      Fan.Good r (Fan.label x :: l) ∧
+        Fan.lastLabel p (Fan.label w) (Fan.label x :: l) = Fan.label y ∧
+          Fan.finish k p (Fan.label w) (Fan.label x :: l) = z ∧
+            (Ustimenko.graph F k).Adj w (Fan.root F k p) ∧ (Ustimenko.graph F k).Adj w x ∧ (Ustimenko.graph F k).Adj y z
+Fan.beam_box.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) {s : F} {l : List F} {E : Ustimenko.Frame F}
+  (hl : Fan.Good r l) (h : Fan.Seen r false (Fan.pin s l) E) :
+  Fan.Box r (Ustimenko.expand (E.cut r)) ∧
+    ∃ (u : F), Fan.Acts r (Ustimenko.expand (E.cut r)) (Fan.beam s l) s (Fan.beam s l).m u
+Fan.beam_coefficients.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) {s : F} {l : List F} (hl : Fan.Good r l) :
+  (Fan.beam s l).valid ∧
+    (Fan.beam s l).det = 1 ∧
+      Fan.Below (r + 1) (Fan.beam s l).a ∧
+        Fan.Below r (Fan.beam s l).b ∧
+          Fan.Below (r + 1) (Fan.beam s l).c ∧
+            Fan.Below r (Fan.beam s l).d ∧
+              (PowerSeries.coeff r) (Fan.beam s l).c ≠ 0 ∧
+                (PowerSeries.coeff r) (Fan.beam s l).a = s * (PowerSeries.coeff r) (Fan.beam s l).c ∧
+                  (PowerSeries.coeff (r - 1)) (Fan.beam s l).d ≠ 0 ∧
+                    (PowerSeries.coeff (r - 1)) (Fan.beam s l).b = s * (PowerSeries.coeff (r - 1)) (Fan.beam s l).d ∧
+                      ((PowerSeries.coeff (r - 1)) (Fan.beam s l).c = 0 →
+                        (PowerSeries.coeff (r - 2)) (Fan.beam s l).d ≠ 0)
+Fan.binary_flip.{u_1} {F : Type u_1} [Field F] [Fintype F] {k : ℕ} (hk : 2 ≤ k) (hq : Fintype.card F = 2) :
+  ∃ (f : Fan.Auto F k), Fan.Flip f
+Fan.change_add.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] {r : ℕ} (hq : 4 ≤ Fintype.card F) (hr : 4 ≤ r)
+  (ho : r % 2 = 0) {f : Fan.Auto F (4 * r - 5)} (hf : Fan.Flip f) (hg : Fan.Global f) (s d : F) :
+  Fan.change f true (s + d) = Fan.change f true s + Fan.change f true d
+Fan.change_add_both.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) {f : Fan.Auto F k} (hf : Fan.Flip f)
+  (h : ∀ (a b : F), Fan.change f true (a + b) = Fan.change f true a + Fan.change f true b)
+  (g :
+    ∀ (a b : F),
+      Fan.change (SimpleGraph.Iso.symm f) true (a + b) =
+        Fan.change (SimpleGraph.Iso.symm f) true a + Fan.change (SimpleGraph.Iso.symm f) true b)
+  (p : Bool) (a b : F) : Fan.change f p (a + b) = Fan.change f p a + Fan.change f p b
+Fan.change_injective.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) {f : Fan.Auto F k} (hf : Fan.Flip f)
+  (p : Bool) : Function.Injective (Fan.change f p)
+Fan.change_symm.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) {f : Fan.Auto F k} (hf : Fan.Flip f) (p : Bool)
+  (a : F) : Fan.change (SimpleGraph.Iso.symm f) (!p) (Fan.change f p a) = a
+Fan.change_zero.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) {f : Fan.Auto F k} (hf : Fan.Flip f) (p : Bool) :
+  Fan.change f p 0 = 0
+Fan.component_iff_flip.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 2 ≤ k)
+  (C : (Ustimenko.graph F k).ConnectedComponent) :
+  Fan.vertexTransitive C.toSimpleGraph ↔ ∃ (f : Fan.Auto F k), Fan.Flip f
+Fan.component_semisymmetric.{u_1} {F : Type u_1} [Field F] {r : ℕ} [Fintype F] (he : Even (Fintype.card F))
+  (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r) (C : (Ustimenko.graph F (4 * r - 5)).ConnectedComponent) :
+  Fan.semisymmetric C.toSimpleGraph (Fintype.card F)
+Fan.cycles_swap.{u_1} {V : Type u_1} [Finite V] {G : SimpleGraph V} (hg : G.IsCycles) {x y : V} (hxy : G.Adj x y) :
+  ∃ (f : G ≃g G), f x = y ∧ f y = x
+Fan.edgeTransitive.component.{u_1} {V : Type u_1} {G : SimpleGraph V} (C : G.ConnectedComponent)
+  (h : Fan.edgeTransitive G) : Fan.edgeTransitive C.toSimpleGraph
+Fan.edges.{u_2} {k : ℕ} (F : Type u_2) [Field F] (hk : 2 ≤ k) : Fan.edgeTransitive (Ustimenko.graph F k)
+Fan.even_component_iff.{u_1} {F : Type u_1} [Field F] [Fintype F] {k : ℕ} (he : Even (Fintype.card F)) (hk : 2 ≤ k)
+  (C : (Ustimenko.graph F k).ConnectedComponent) :
+  Fan.vertexTransitive C.toSimpleGraph ↔ Fintype.card F = 2 ∨ k = 3 ∨ k % 4 ≠ 3
+Fan.even_flip_iff.{u_1} {F : Type u_1} [Field F] [Fintype F] {k : ℕ} (he : Even (Fintype.card F)) (hk : 2 ≤ k) :
+  (∃ (f : Fan.Auto F k), Fan.Flip f) ↔ Fintype.card F = 2 ∨ k = 3 ∨ k % 4 ≠ 3
+Fan.even_tail.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] (hq : 4 ≤ Fintype.card F) {r : ℕ} (hr : 4 ≤ r)
+  (ho : r % 2 = 0) :
+  ∃ (l : List F),
+    Fan.Good r l ∧
+      ((Ustimenko.identityFrame F).word false l).c = PowerSeries.X ^ r ∧
+        ((Ustimenko.identityFrame F).word false l).a = ((Ustimenko.identityFrame F).word false l).d ∧
+          ((Ustimenko.identityFrame F).word false l).m = 1
+Fan.even_transitive_iff.{u_1} {F : Type u_1} [Field F] [Fintype F] {k : ℕ} (he : Even (Fintype.card F)) (hk : 2 ≤ k) :
+  Fan.vertexTransitive (Ustimenko.graph F k) ↔ Fintype.card F = 2 ∨ k = 3 ∨ k % 4 ≠ 3
+Fan.exclude_symmetric.{u_1} {F : Type u_1} [Field F] [CharP F 2] {r : ℕ} (hr : 3 ≤ r) (ho : r % 2 = 1)
+  {E : Ustimenko.Frame F} {l : List F} {s m u : F} (hl : Fan.Good r l) (h : Fan.Acts r E (Fan.beam s l) s m u)
+  (hc : E.c = 0) (ha : E.a = E.d) : False
+Fan.exists_scalar.{u_1} {F : Type u_1} [Field F] [Fintype F] (hq : 4 ≤ Fintype.card F) : ∃ (z : F), z ≠ 0 ∧ z ≠ 1
+Fan.extendIso.{u_1} {V : Type u_1} {G : SimpleGraph V} (C : G.ConnectedComponent)
+  (f : C.toSimpleGraph ≃g C.toSimpleGraph) : ∃ (g : G ≃g G), ∀ (y : ↥C), g ↑y = ↑(f y)
+Fan.finish_iff.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) (p : Bool) (s t : F) (l h : List F) :
+  Fan.finish (4 * r - 5) p s l = Fan.finish (4 * r - 5) p t h ↔ Fan.Seen r p (Fan.pin s l) (Fan.pin t h)
+Fan.first_adj.{u_1} {F : Type u_1} [Field F] {k : ℕ} (p : Bool) (s : F) :
+  (Ustimenko.graph F k).Adj (Fan.root F k p) (Fan.first p s)
+Fan.first_label.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) (p : Bool) (s : F) : Fan.label (Fan.first p s) = s
+Fan.flag_jet.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 2 ≤ k) {u v : Ustimenko.Frame F} (hu : u.balanced)
+  (hv : v.balanced) : Fan.EqualFlag k u v ↔ Fan.FlagJet k u v
+Fan.flag_seen.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) {u v : Ustimenko.Frame F} (hu : u.balanced)
+  (hv : v.balanced) : (∀ (p : Bool), u.endpt (4 * r - 5) p = v.endpt (4 * r - 5) p) ↔ Fan.Seen r true u v
+Fan.flagjet_mirror.{u_1} {F : Type u_1} [Field F] {k : ℕ} (_hk : 2 ≤ k) (ho : k % 4 ≠ 3) {w v u z : Ustimenko.Frame F}
+  (_hw : w.balanced) (hv : v.balanced) (hd : w.det = 1) (he : v.det = 1) (ha : Fan.Mirror w u) (hb : Fan.Mirror v z)
+  (h : Fan.FlagJet k w v) : Fan.FlagJet k u z
+Fan.flip_of_paired.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 2 ≤ k)
+  (h :
+    ∀ {w v u z : Ustimenko.Frame F},
+      Fan.Generated w →
+        Fan.Generated v →
+          Fan.Generated u →
+            Fan.Generated z → Fan.Mirror w u → Fan.Mirror v z → Fan.EqualFlag k w v → Fan.EqualFlag k u z) :
+  ∃ (f : Fan.Auto F k), Fan.Flip f
+Fan.flip_of_swap.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 2 ≤ k) (f : Fan.Auto F k) {p l : Fin k → F}
+  (h : f (Sum.inl p) = Sum.inr l) : ∃ (g : Fan.Auto F k), Fan.Flip g
+Fan.flip_three_iff.{u_2} (F : Type u_2) [Field F] [Fintype F] :
+  (∃ (f : Fan.Auto F 3), Fan.Flip f) ↔ Even (Fintype.card F)
+Fan.folded.{u_1} {F : Type u_1} [Field F] {r : ℕ} {l : List F} (hr : 2 ≤ r) (hl : Fan.Good r l) :
+  ∃ (t : List F),
+    Fan.Good (2 * r) t ∧
+      (Ustimenko.identityFrame F).word false t =
+        ((Fan.revMat ((Ustimenko.identityFrame F).word false l)).upper 1).product
+          ((Ustimenko.identityFrame F).word false l)
+Fan.folded_pair.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] (hq : 4 ≤ Fintype.card F) {r : ℕ} (hr : 2 ≤ r) :
+  ∃ (l : Bool → List F),
+    (∀ (i : Bool), Fan.Good r (l i)) ∧
+      (∀ (i : Bool), ((Ustimenko.identityFrame F).word false (l i)).c = PowerSeries.X ^ r) ∧
+        (∀ (i : Bool),
+            ((Ustimenko.identityFrame F).word false (l i)).a =
+              ((Ustimenko.identityFrame F).word false (l i)).d + if r % 2 = 0 then 0 else PowerSeries.X ^ (r - 1)) ∧
+          ∀ (i : Bool),
+            ((Ustimenko.identityFrame F).word false (l !i)).d =
+              ((Ustimenko.identityFrame F).word false (l i)).d + PowerSeries.X ^ (r - 1)
+Fan.force_diagonal.{u_1} {F : Type u_1} [Field F] {r : ℕ} [CharP F 2] [Fintype F] (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r)
+  {E : Ustimenko.Frame F} (h : Fan.Box r E)
+  (hs : ∀ (s : F), ∃ (m : F) (u : F) (W : Ustimenko.Frame F), Fan.Acts r E W s m u)
+  (hm : ∀ (m : F), ∃ (s : F) (u : F) (W : Ustimenko.Frame F), Fan.Acts r E W s m u) : E.c = 0 ∧ E.a = E.d
+Fan.from_first.{u_1} {F : Type u_1} [Field F] {k r : ℕ} (hr : 2 ≤ r) (hk : 1 ≤ k) (p : Bool) (s : F)
+  (y z : Ustimenko.Vertex F k) :
+  Fan.Route (Ustimenko.graph F k) (Fan.root F k p) (Fan.first p s) (2 * r - 1) y z ↔
+    ∃ (l : List F),
+      Fan.Good r l ∧ (((Ustimenko.identityFrame F).word p (s :: l)).endpt k !p) = y ∧ Fan.finish k p s l = z
+Fan.graph_semisymmetric.{u_1} {F : Type u_1} [Field F] {r : ℕ} [Fintype F] (he : Even (Fintype.card F))
+  (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r) : Fan.semisymmetric (Ustimenko.graph F (4 * r - 5)) (Fintype.card F)
+Fan.identity_balanced.{u_1} {F : Type u_1} [Field F] : (Ustimenko.identityFrame F).balanced
+Fan.label_endpt.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) (w : Ustimenko.Frame F) (u : Bool) :
+  Fan.label (w.endpt k u) = if u = true then w.x else w.m
+Fan.lastLabel_beam.{u_1} {F : Type u_1} [Field F] (p : Bool) (s : F) (l : List F) :
+  Fan.lastLabel p s l = (Fan.beam s l).m
+Fan.last_label.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) (p : Bool) (s : F) (l : List F) :
+  Fan.label (((Ustimenko.identityFrame F).word p (s :: l)).endpt k !p) = Fan.lastLabel p s l
+Fan.lift_adj.{u_1} {F : Type u_1} [Field F] {k : ℕ} {w : Ustimenko.Frame F} (h : w.balanced) (u : Bool)
+  {y : Ustimenko.Vertex F k} (hy : (Ustimenko.graph F k).Adj (w.endpt k u) y) : ∃ (s : F), ((w.step u s).endpt k !u) = y
+Fan.line_concurrence.{u_1} {F : Type u_1} [Field F] {r : ℕ} [CharP F 2] [Fintype F] (hq : 4 ≤ Fintype.card F)
+  (hr : 3 ≤ r) {w x y u a b z : Ustimenko.Vertex F (4 * r - 5)} (ht : Fan.Through r (Fan.root F (4 * r - 5) false) z)
+  (h : Fan.Arm r (Fan.root F (4 * r - 5) false) w x y z) (g : Fan.Arm r (Fan.root F (4 * r - 5) false) u a b z) :
+  Fan.label x = Fan.label a ∧ Fan.label y + Fan.label w = Fan.label b + Fan.label u
+Fan.line_rigidity.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] {r : ℕ} (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r)
+  {E : Ustimenko.Frame F} (hs : ∀ (s : F), ∃ (l : List F), Fan.Good r l ∧ Fan.Seen r false (Fan.pin s l) E)
+  (hm : ∀ (m : F), ∃ (s : F) (l : List F), Fan.Good r l ∧ (Fan.beam s l).m = m ∧ Fan.Seen r false (Fan.pin s l) E) :
+  Fan.Box r (Ustimenko.expand (E.cut r)) ∧
+    (Ustimenko.expand (E.cut r)).c = 0 ∧ (Ustimenko.expand (E.cut r)).a = (Ustimenko.expand (E.cut r)).d
+Fan.local_everywhere.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r)
+  (loc : ∀ (g : Fan.Auto F (4 * r - 5)), Fan.Flip g → Fan.Local g) {f : Fan.Auto F (4 * r - 5)} (hf : Fan.Flip f)
+  {w : Ustimenko.Frame F} :
+  Fan.Generated w →
+    ∀ (p : Bool) {a x b y : Ustimenko.Vertex F (4 * r - 5)},
+      (Ustimenko.graph F (4 * r - 5)).Adj (w.endpt (4 * r - 5) p) a →
+        (Ustimenko.graph F (4 * r - 5)).Adj a x →
+          (Ustimenko.graph F (4 * r - 5)).Adj (w.endpt (4 * r - 5) p) b →
+            (Ustimenko.graph F (4 * r - 5)).Adj b y → Fan.label x = Fan.label y → Fan.label (f x) = Fan.label (f y)
+Fan.local_of_flip.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] {r : ℕ} (hq : 4 ≤ Fintype.card F) (hr : 4 ≤ r)
+  (ho : r % 2 = 0) (f : Fan.Auto F (4 * r - 5)) (hf : Fan.Flip f) : Fan.Local f
+Fan.low_five.{u_1} {F : Type u_1} [Field F] [CharP F 2] (a b c : F) :
+  Fan.Low 3 (Fan.lowStart a b c) (a ^ 2 * b * c * (b + c))
+Fan.merged.{u_1} {F : Type u_1} [Field F] {r : ℕ} {l m : List F} (hr : 2 ≤ r) (hl : Fan.Good r l) (hm : Fan.Good r m)
+  (hc :
+    (((Ustimenko.identityFrame F).word false l).product ((Ustimenko.identityFrame F).word false m)).c =
+      PowerSeries.X ^ (2 * r - 1)) :
+  ∃ (t : List F),
+    Fan.Good (2 * r - 1) t ∧
+      (Ustimenko.identityFrame F).word false t =
+        ((Ustimenko.identityFrame F).word false l).product ((Ustimenko.identityFrame F).word false m)
+Fan.mirror_seen.{u_1} {F : Type u_1} [Field F] {r : ℕ} {w v a b : Ustimenko.Frame F} (h : Fan.Mirror w a)
+  (g : Fan.Mirror v b) : Fan.Seen r true a b ↔ Fan.Seen r false w v
+Fan.mirror_step.{u_1} {F : Type u_1} [Field F] {w v : Ustimenko.Frame F} (h : Fan.Mirror w v) (p : Bool) (s : F) :
+  Fan.Mirror (w.step p s) (v.step (!p) s)
+Fan.move_flag.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) (v w : Fin (4 * r - 5) → F)
+  (h : (Ustimenko.graph F (4 * r - 5)).Adj (Sum.inl v) (Sum.inr w)) :
+  ∃ (f : Ustimenko.graph F (4 * r - 5) ≃g Ustimenko.graph F (4 * r - 5)),
+    f (Fan.root F (4 * r - 5) true) = Sum.inl v ∧ f (Fan.root F (4 * r - 5) false) = Sum.inr w
+Fan.move_flag_all.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 2 ≤ k) (v w : Fin k → F)
+  (h : (Ustimenko.graph F k).Adj (Sum.inl v) (Sum.inr w)) :
+  ∃ (f : Ustimenko.graph F k ≃g Ustimenko.graph F k),
+    f (Fan.root F k true) = Sum.inl v ∧ f (Fan.root F k false) = Sum.inr w
+Fan.move_flag_labels.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) (v w : Fin (4 * r - 5) → F)
+  (h : (Ustimenko.graph F (4 * r - 5)).Adj (Sum.inl v) (Sum.inr w)) :
+  ∃ (f : Ustimenko.graph F (4 * r - 5) ≃g Ustimenko.graph F (4 * r - 5)),
+    f (Fan.root F (4 * r - 5) true) = Sum.inl v ∧
+      f (Fan.root F (4 * r - 5) false) = Sum.inr w ∧
+        (∀ (p : Fin (4 * r - 5) → F),
+            ∃ (q : Fin (4 * r - 5) → F),
+              f (Sum.inl p) = Sum.inl q ∧ Ustimenko.extend q 1 = Ustimenko.extend p 1 + Ustimenko.extend v 1) ∧
+          ∀ (l : Fin (4 * r - 5) → F),
+            ∃ (m : Fin (4 * r - 5) → F),
+              f (Sum.inr l) = Sum.inr m ∧ Ustimenko.extend m 1 = Ustimenko.extend l 1 + Ustimenko.extend w 1
+Fan.move_flag_labels_all.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 2 ≤ k) (v w : Fin k → F)
+  (h : (Ustimenko.graph F k).Adj (Sum.inl v) (Sum.inr w)) :
+  ∃ (f : Ustimenko.graph F k ≃g Ustimenko.graph F k),
+    f (Fan.root F k true) = Sum.inl v ∧
+      f (Fan.root F k false) = Sum.inr w ∧
+        (∀ (p : Fin k → F),
+            ∃ (q : Fin k → F),
+              f (Sum.inl p) = Sum.inl q ∧ Ustimenko.extend q 1 = Ustimenko.extend p 1 + Ustimenko.extend v 1) ∧
+          ∀ (l : Fin k → F),
+            ∃ (m : Fin k → F),
+              f (Sum.inr l) = Sum.inr m ∧ Ustimenko.extend m 1 = Ustimenko.extend l 1 + Ustimenko.extend w 1
+Fan.neighbors_label.{u_1} {F : Type u_1} [Field F] {k : ℕ} {w : Ustimenko.Frame F} (hk : 1 ≤ k) (h : w.balanced)
+  (u : Bool) (m : F) : ∃ (y : Ustimenko.Vertex F k), (Ustimenko.graph F k).Adj (w.endpt k u) y ∧ Fan.label y = m
+Fan.neighbors_unique.{u_1} {F : Type u_1} [Field F] {k : ℕ} {w : Ustimenko.Frame F} (hk : 1 ≤ k) (h : w.balanced)
+  (u : Bool) {y z : Ustimenko.Vertex F k} (hy : (Ustimenko.graph F k).Adj (w.endpt k u) y)
+  (hz : (Ustimenko.graph F k).Adj (w.endpt k u) z) (he : Fan.label y = Fan.label z) : y = z
+Fan.no_flip.{u_1} {F : Type u_1} [Field F] {r : ℕ} [Fintype F] [CharP F 2] (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r)
+  (f : Fan.Auto F (4 * r - 5)) : ¬Fan.Flip f
+Fan.no_line_fan.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] {r : ℕ} (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r)
+  (ho : r % 2 = 1) : ¬Fan.HasFan (Ustimenko.graph F (4 * r - 5)) (2 * r - 1) (Fan.root F (4 * r - 5) false)
+Fan.no_reversal.{u_1} {F : Type u_1} [Field F] [CharP F 2] {τ σ : F → F} [Fintype F] (hq : 4 ≤ Fintype.card F) {r : ℕ}
+  (hr : 4 ≤ r) (ho : r % 2 = 0) (ht : Function.Injective τ) (hs : Function.Injective σ) (ht0 : τ 0 = 0)
+  (hs0 : σ 0 = 0) : ¬Fan.Respects r τ σ
+Fan.no_swap.{u_1} {F : Type u_1} [Field F] {r : ℕ} [Fintype F] [CharP F 2] (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r)
+  (f : Fan.Auto F (4 * r - 5)) (p l : Fin (4 * r - 5) → F) : f (Sum.inl p) ≠ Sum.inr l
+Fan.not_transitive.{u_1} {F : Type u_1} [Field F] {r : ℕ} [Fintype F] [CharP F 2] (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r)
+  (C : (Ustimenko.graph F (4 * r - 5)).ConnectedComponent) : ¬Fan.vertexTransitive C.toSimpleGraph
+Fan.odd_three.{u_1} {F : Type u_1} [Field F] [Fintype F] (ho : Odd (Fintype.card F)) : ¬∃ (f : Fan.Auto F 3), Fan.Flip f
+Fan.point_fan.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] {r : ℕ} (hq : 4 ≤ Fintype.card F) (hr : 3 ≤ r) :
+  Fan.HasFan (Ustimenko.graph F (4 * r - 5)) (2 * r - 1) (Fan.root F (4 * r - 5) true)
+Fan.point_words.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] (hq : 4 ≤ Fintype.card F) {r : ℕ} (hr : 2 ≤ r) :
+  Fan.AllWords F r true
+Fan.prescribed_head.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] (hq : 4 ≤ Fintype.card F) {r : ℕ}
+  (hr : 4 ≤ r) (ho : r % 2 = 0) (b : F) (hb : b ≠ 0) : ∃ (l : List F) (d : F), Fan.UniformTail r (b :: l) d
+Fan.prescribed_shift.{u_1} {F : Type u_1} [Field F] [CharP F 2] [Fintype F] (hq : 4 ≤ Fintype.card F) {r : ℕ}
+  (hr : 4 ≤ r) (ho : r % 2 = 0) (b : F) (hb : b ≠ 0) : ∃ (l : List F), Fan.UniformTail r l b
+Fan.propagate.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 1 ≤ k) {f : Fan.Auto F k}
+  (loc :
+    ∀ {w : Ustimenko.Frame F},
+      Fan.Generated w →
+        ∀ (p : Bool) {a x b y : Ustimenko.Vertex F k},
+          (Ustimenko.graph F k).Adj (w.endpt k p) a →
+            (Ustimenko.graph F k).Adj a x →
+              (Ustimenko.graph F k).Adj (w.endpt k p) b →
+                (Ustimenko.graph F k).Adj b y → Fan.label x = Fan.label y → Fan.label (f x) = Fan.label (f y)) :
+  Fan.Global f
+Fan.quadrangle_flip.{u_2} (F : Type u_2) [Field F] [Fintype F] [CharP F 2] : ∃ (f : Fan.Auto F 3), Fan.Flip f
+Fan.regular.{u_2} {F : Type u_2} [Field F] {k : ℕ} (hk : 1 ≤ k) (v : Ustimenko.Vertex F k) :
+  Nat.card ↑((Ustimenko.graph F k).neighborSet v) = Nat.card F
+Fan.respects_change.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) {f : Fan.Auto F (4 * r - 5)} (hf : Fan.Flip f)
+  (hg : Fan.Global f) (ha : ∀ (p : Bool) (a b : F), Fan.change f p (a + b) = Fan.change f p a + Fan.change f p b) :
+  Fan.Respects r (Fan.change f true) (Fan.change f false)
+Fan.restrictIso.{u_1} {V : Type u_1} {G : SimpleGraph V} (C : G.ConnectedComponent) (f : G ≃g G) (x : ↥C)
+  (hx : f ↑x ∈ C.supp) : ∃ (g : C.toSimpleGraph ≃g C.toSimpleGraph), ∀ (y : ↥C), ↑(g y) = f ↑y
+Fan.route_adj.{u_1} {F : Type u_1} [Field F] {k : ℕ} {v x y z : Ustimenko.Vertex F k} {n : ℕ}
+  (h : Fan.Route (Ustimenko.graph F k) v x n y z) : (Ustimenko.graph F k).Adj v x
+Fan.route_words.{u_1} {F : Type u_1} [Field F] {k : ℕ} {w : Ustimenko.Frame F} (hk : 1 ≤ k) (h : w.balanced) (u : Bool)
+  {n : ℕ} {y z : Ustimenko.Vertex F k} :
+  Fan.Route (Ustimenko.graph F k) (w.endpt k !u) (w.endpt k u) n y z ↔
+    ∃ (l : List F),
+      l.length = n ∧
+        (∀ a ∈ l, a ≠ 0) ∧
+          ((w.word u l).endpt k !Ustimenko.side u n) = y ∧ (w.word u l).endpt k (Ustimenko.side u n) = z
+Fan.routes_iff.{u_1} {F : Type u_1} [Field F] {k r : ℕ} (hr : 2 ≤ r) (hk : 1 ≤ k) (p : Bool) :
+  Fan.HasFan (Ustimenko.graph F k) (2 * r - 1) (Fan.root F k p) ↔ Fan.AllLabels F r k p
+Fan.same_parameters.{u_1} {F : Type u_1} [Field F] {r : ℕ} [CharP F 2] (hr : 3 ≤ r) {E : Ustimenko.Frame F}
+  (_hb : Fan.Box r E) (hc : E.c = 0) (ha : E.a = E.d) {s t m n u v a b : F} {l h : List F} (hl : Fan.Good r (a :: l))
+  (hh : Fan.Good r (b :: h)) (hp : Fan.Acts r E (Fan.beam s (a :: l)) s m u)
+  (hq : Fan.Acts r E (Fan.beam t (b :: h)) t n v) : a = b ∧ m + s = n + t
+Fan.seen_symm.{u_1} {F : Type u_1} [Field F] {r : ℕ} {p : Bool} {A B : Ustimenko.Frame F} (h : Fan.Seen r p A B) :
+  Fan.Seen r p B A
+Fan.seen_trans.{u_1} {F : Type u_1} [Field F] {r : ℕ} {p : Bool} {A B C : Ustimenko.Frame F} (h : Fan.Seen r p A B)
+  (g : Fan.Seen r p B C) : Fan.Seen r p A C
+Fan.step_fixes.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : w.balanced) (u : Bool) (s : F) (k : ℕ) :
+  (w.step u s).endpt k u = w.endpt k u
+Fan.step_ne.{u_1} {F : Type u_1} [Field F] {k : ℕ} {w : Ustimenko.Frame F} (hk : 1 ≤ k) (h : w.balanced) (u : Bool)
+  (s : F) : (w.endpt k !u) ≠ (w.step u s).endpt k !u ↔ s ≠ 0
+Fan.symmetric_precision.{u_2} {k : ℕ} (F : Type u_2) [Field F] (hk : 2 ≤ k) (ho : k % 4 ≠ 3) :
+  ∃ (f : Fan.Auto F k), Fan.Flip f
+Fan.tail_pin_invariant.{u_1} {F : Type u_1} [Field F] [CharP F 2] {r : ℕ} {l : List F}
+  (hlow : ∀ j < r, (PowerSeries.coeff j) ((Ustimenko.identityFrame F).word false l).c = 0)
+  (hdiag :
+    ∀ j < r - 1,
+      (PowerSeries.coeff j)
+          (((Ustimenko.identityFrame F).word false l).a + ((Ustimenko.identityFrame F).word false l).d) =
+        0)
+  (s : F) :
+  Fan.Seen r true (Fan.pin s l) (Fan.pin 0 l) ∧ (Fan.beam s l).m = s + ((Ustimenko.identityFrame F).word false l).m
+Fan.vertex_iff_flip.{u_1} {F : Type u_1} [Field F] {k : ℕ} (hk : 2 ≤ k) :
+  Fan.vertexTransitive (Ustimenko.graph F k) ↔ ∃ (f : Fan.Auto F k), Fan.Flip f
+Fan.words_iff.{u_1} {F : Type u_1} [Field F] {r : ℕ} (hr : 3 ≤ r) (p : Bool) :
+  Fan.AllWords F r p ↔ Fan.AllLabels F r (4 * r - 5) p
+Ustimenko.Frame.balanced_iff.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (hw : w.valid) :
+  w.balanced ↔ (PowerSeries.coeff 1) w.det = 0
+Ustimenko.Frame.incident.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.balanced) (k : ℕ) :
+  Ustimenko.Incident k w.point w.line
+Ustimenko.Frame.line_first.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) : w.line 1 = w.m
+Ustimenko.Frame.line_lower.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.balanced) (s : F) :
+  (w.lower s).line = w.line
+Ustimenko.Frame.lower_balanced.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.balanced) (s : F) :
+  (w.lower s).balanced
+Ustimenko.Frame.lower_m.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (s : F) : (w.lower s).m = w.m
+Ustimenko.Frame.lower_valid.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.valid) (s : F) :
+  (w.lower s).valid
+Ustimenko.Frame.lower_x.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.valid) (s : F) :
+  (w.lower s).x = w.x + s
+Ustimenko.Frame.mul_coeff_congr.{u_1} {F : Type u_1} [Field F] (n : ℕ) (p q r : PowerSeries F)
+  (h : ∀ j ≤ n, (PowerSeries.coeff j) q = (PowerSeries.coeff j) r) :
+  (PowerSeries.coeff n) (p * q) = (PowerSeries.coeff n) (p * r)
+Ustimenko.Frame.mul_coeff_congr_strict.{u_1} {F : Type u_1} [Field F] (n : ℕ) (p q r : PowerSeries F)
+  (hp : (PowerSeries.coeff 0) p = 0) (h : ∀ j < n, (PowerSeries.coeff j) q = (PowerSeries.coeff j) r) :
+  (PowerSeries.coeff n) (p * q) = (PowerSeries.coeff n) (p * r)
+Ustimenko.Frame.pack_balanced.{u_1} {F : Type u_1} [Field F] (p l : ℕ → F) : (Ustimenko.Frame.pack p l).balanced
+Ustimenko.Frame.point_first.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) : w.point 1 = w.x
+Ustimenko.Frame.point_upper.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.balanced) (s : F) :
+  (w.upper s).point = w.point
+Ustimenko.Frame.product_identity.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) :
+  w.product (Ustimenko.identityFrame F) = w
+Ustimenko.Frame.product_lower.{u_1} {F : Type u_1} [Field F] (w v : Ustimenko.Frame F) (s : F) :
+  w.product (v.lower s) = (w.product v).lower s
+Ustimenko.Frame.product_upper.{u_1} {F : Type u_1} [Field F] (w v : Ustimenko.Frame F) (s : F) :
+  w.product (v.upper s) = (w.product v).upper s
+Ustimenko.Frame.product_word.{u_1} {F : Type u_1} [Field F] (v w : Ustimenko.Frame F) (u : Bool) (l : List F) :
+  v.product (w.word u l) = (v.product w).word u l
+Ustimenko.Frame.represent.{u_1} {F : Type u_1} [Field F] {k : ℕ} {p l : ℕ → F} (h : Ustimenko.Incident k p l) :
+  ∃ (w : Ustimenko.Frame F), w.balanced ∧ Ustimenko.Agree k w.point p ∧ Ustimenko.Agree k w.line l
+Ustimenko.Frame.step_balanced.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : w.balanced) (u : Bool)
+  (s : F) : (w.step u s).balanced
+Ustimenko.Frame.upper_add.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (s r : F) :
+  (w.upper s).upper r = w.upper (s + r)
+Ustimenko.Frame.upper_balanced.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.balanced) (s : F) :
+  (w.upper s).balanced
+Ustimenko.Frame.upper_m.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.valid) (s : F) :
+  (w.upper s).m = w.m + s
+Ustimenko.Frame.upper_valid.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (hw : w.valid) (s : F) :
+  (w.upper s).valid
+Ustimenko.Frame.upper_x.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (s : F) : (w.upper s).x = w.x
+Ustimenko.Frame.upper_zero.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) : w.upper 0 = w
+Ustimenko.Frame.word_balanced.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : w.balanced) (u : Bool)
+  (l : List F) : (w.word u l).balanced
+Ustimenko.Frame.word_det.{u_1} {F : Type u_1} [Field F] (w : Ustimenko.Frame F) (u : Bool) (l : List F) :
+  (w.word u l).det = w.det
+Ustimenko.Frame.word_valid.{u_1} {F : Type u_1} [Field F] {w : Ustimenko.Frame F} (h : w.valid) (u : Bool)
+  (l : List F) : (w.word u l).valid
+Ustimenko.agree_of_restrict.{u_1} {F : Type u_1} {k : ℕ} {a b : ℕ → F}
+  (e : Ustimenko.restrict k a = Ustimenko.restrict k b) : Ustimenko.Agree k a b
+Ustimenko.extend_restrict.{u_1} {F : Type u_1} [Field F] {k : ℕ} (p : ℕ → F) :
+  Ustimenko.Agree k (Ustimenko.extend (Ustimenko.restrict k p)) p
+Ustimenko.incident_congr.{u_1} {F : Type u_1} [Field F] {k : ℕ} {p p' l l' : ℕ → F} (hp : Ustimenko.Agree k p p')
+  (hl : Ustimenko.Agree k l l') : Ustimenko.Incident k p l ↔ Ustimenko.Incident k p' l'
+Ustimenko.incident_line_unique.{u_1} {F : Type u_1} [Field F] {k : ℕ} {p l l' : ℕ → F} (h : Ustimenko.Incident k p l)
+  (h' : Ustimenko.Incident k p l') (h1 : l 1 = l' 1) : Ustimenko.Agree k l l'
+Ustimenko.incident_point_unique.{u_1} {F : Type u_1} [Field F] {k : ℕ} {l p p' : ℕ → F} (h : Ustimenko.Incident k p l)
+  (h' : Ustimenko.Incident k p' l) (h1 : p 1 = p' 1) : Ustimenko.Agree k p p'
+Ustimenko.neighborLine_incident.{u_1} {F : Type u_1} [Field F] (k : ℕ) (p : ℕ → F) (m : F) :
+  Ustimenko.Incident k p (Ustimenko.neighborLine p m)
+Ustimenko.neighborLine_one.{u_1} {F : Type u_1} [Field F] (p : ℕ → F) (m : F) : Ustimenko.neighborLine p m 1 = m
+Ustimenko.neighborPoint_incident.{u_1} {F : Type u_1} [Field F] (k : ℕ) (l : ℕ → F) (x : F) :
+  Ustimenko.Incident k (Ustimenko.neighborPoint l x) l
+Ustimenko.neighborPoint_one.{u_1} {F : Type u_1} [Field F] (l : ℕ → F) (x : F) : Ustimenko.neighborPoint l x 1 = x
+Ustimenko.no_short_word.{u_1} {F : Type u_1} [Field F] {N : ℕ} (hN : 4 ≤ N) (l : List F) (hmin : 2 ≤ l.length)
+  (hmax : l.length ≤ 2 * N - 2) (heven : l.length % 2 = 0) (hnz : ∀ s ∈ l.tail, s ≠ 0) :
+  ¬Ustimenko.Frame.SameBottom N ((Ustimenko.identityFrame F).word true l) (Ustimenko.identityFrame F)
+Ustimenko.restrict_congr.{u_1} {F : Type u_1} {k : ℕ} {p p' : ℕ → F} (h : Ustimenko.Agree k p p') :
+  Ustimenko.restrict k p = Ustimenko.restrict k p'
+Ustimenko.restrict_extend.{u_1} {F : Type u_1} [Field F] {k : ℕ} (p : Fin k → F) :
+  Ustimenko.restrict k (Ustimenko.extend p) = p
+Ustimenko.tail_bottom_bound.{u_1} {F : Type u_1} [Field F] (l : List F) :
+  (∀ (i : ℕ), l.length + 1 < 2 * i → (PowerSeries.coeff i) ((Ustimenko.identityFrame F).word false l).c = 0) ∧
+    ∀ (i : ℕ), l.length < 2 * i → (PowerSeries.coeff i) ((Ustimenko.identityFrame F).word false l).d = 0
+Ustimenko.tail_dtop.{u_1} {F : Type u_1} [Field F] {l : List F} {r : ℕ} (hl : l.length = 2 * r) :
+  (PowerSeries.coeff r) ((Ustimenko.identityFrame F).word false l).d = l.prod
+Ustimenko.tail_top.{u_1} {F : Type u_1} [Field F] {l : List F} {r : ℕ} (hl : l.length + 1 = 2 * r) :
+  (PowerSeries.coeff r) ((Ustimenko.identityFrame F).word false l).c = l.prod

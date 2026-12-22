@@ -1,0 +1,1765 @@
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[british]{babel}
+\hyphenation{columns}
+\usepackage[left=26mm,right=26mm,top=22mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Automorphisms of the Lazebnik--Ustimenko graphs},
+ pdfauthor={Bernardo Quintero},
+ pdfsubject={Incidence graphs, semisymmetry and automorphism groups},
+ pdfkeywords={Lazebnik--Ustimenko graphs, semisymmetry, vertex transitivity, automorphism groups, finite fields}}
+\clubpenalty=9000
+\widowpenalty=9000
+\setlength{\emergencystretch}{1.2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\SL}{\mathrm{SL}_2}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Cg}{\mathrm{GL}_e(2)}
+\newcommand{\G}{\Gamma}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\slie}{\mathfrak{sl}_2}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\printdoi}[1]{\href{https://doi.org/#1}{doi:\,\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\mbox{arXiv:#1}}}
+\title{\bfseries Automorphisms of the\\Lazebnik--Ustimenko graphs}
+\author{Bernardo Quintero\\[-1pt]\small\href{https://orcid.org/0009-0001-4667-150X}{ORCID 0009-0001-4667-150X}}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Can one tell a point from a line in a Lazebnik--Ustimenko graph
+without seeing the coordinates? Over a field of even order greater
+than two, the answer is yes precisely when $k\equiv3\pmod4$ and $k\ge7$.
+We give an elementary proof using families of walks with common
+endpoints, without the classification of finite simple groups.
+This proof is formalized in Lean. We also determine the full automorphism groups of the
+connected components in characteristic two and over the field of
+three elements. Together with the known low dimensions and
+Graham's theorem for $k\ge4$ and odd fields of order greater
+than three, this answers a question of Lazebnik and Wang.
+The even-field criterion corrects a previously stated transitivity
+assertion. Extra automorphisms occur at five parameter pairs. The proof
+identifies their source in the commutators of two groups of
+elementary matrices.
+\end{abstract}
+
+\section{Introduction}
+
+Start at a vertex in a regular bipartite graph. Suppose every
+edge looks the same. Can the graph still tell you on which side
+you started?
+
+The graphs $D(k,q)$ of Lazebnik and Ustimenko~\cite{LU,LUW} give
+both answers, even with the field fixed. Their points and lines
+are two copies of $F^k$, where $F=\FF_q$, $q=p^e$ is a prime
+power and $k\ge2$. The incidence equations determine a neighbour
+uniquely once its first coordinate is given. Every vertex has exactly $q$ neighbours.
+The graph is edge-transitive. We write $CD(k,q)$ for any one
+of its isomorphic components. A regular edge-transitive graph
+that is not vertex-transitive is called \emph{semisymmetric}.
+
+\begin{theorem}\label{thm:which}
+A component $CD(k,q)$ is vertex-transitive precisely when
+\[
+       q=2 \qquad\text{or}\qquad k\not\equiv3\pmod4
+       \qquad\text{or}\qquad k=3\ \text{and $q$ is even}.
+\]
+The same criterion holds for $D(k,q)$.
+In every other case $D(k,q)$ is semisymmetric.
+Its components are semisymmetric as well.
+\end{theorem}
+
+In particular $D(7,4)$ is semisymmetric. This corrects the
+even-field assertion in~\cite[Proposition~41 and Theorem~42,
+p.~40]{LW}. There, evenness of either $k$ or $q$ is asserted to
+suffice for the displayed interchange and for vertex transitivity.
+The original theorem of Lazebnik and Ustimenko~\cite[Theorem~3.2]{LU} assumes that \emph{both} are even.
+The issue goes beyond the formula for one map. In the dimensions
+$4r-5$ with $r\ge3$, no automorphism can carry a point to a
+line over any field with more than two elements.
+
+We give two routes to the even-field assertion. A reader interested
+only in transitivity can go from the matrix model in
+Section~\ref{sec:edges} to Appendix~\ref{sec:fans}. The proof there
+is elementary. It uses a family of walks that leave a vertex in
+all possible directions and meet again at another vertex. In half
+the dimensions in question just the existence of such a family
+distinguishes the sides. In the other half the second steps of the
+walks recover enough of the coordinates to distinguish them.
+The even-field criterion, including the passage from the graph
+to every component, is formalized in Lean; its precise scope
+and the finite checks are described in Appendix~\ref{sec:scope}.
+
+\subsection{The group}
+
+Lazebnik and Wang~\cite[Problem~44, p.~41]{LW} ask for the
+automorphism group of $CD(k,q)$. Fix one component and write
+$\G$ for the subgroup preserving its two parts. Put
+\[
+ m=k-\left\lfloor\frac{k-2}{4}\right\rfloor,\qquad
+ \delta=\begin{cases}1 & q=4,\ k\ge4,\\ 0 &\text{otherwise}.\end{cases}
+\]
+For $q>2$ the component has $q^{m-\delta}$ vertices on each
+side. In Section~\ref{sec:edges} we realize its edges as the
+elements of a \mbox{$p$-group} $G$ of order $q^{m+1-\delta}$ generated
+by two copies $U(a),V(b)$ of the additive group of $F$.
+Left multiplication by $G$ acts regularly on edges.
+
+\begin{theorem}\label{thm:group}
+Let $q=p^e>2$. Except in the five cases below,
+\[
+     \G=G\rtimes\big((F^\times\times F^\times)\rtimes
+                  \Gal(F/\FF_p)\big).
+\]
+The stabilizer of the identity edge in $\G$ acts on the parameters $a,b$
+by independent scalings and one common field automorphism.
+In particular $|\G|=e(q-1)^2q^{m+1-\delta}$.
+\begin{itemize}
+\item For $(k,q)=(3,4),(4,4),(4,8)$,
+$\G=G\rtimes(\Cg\times\Cg)$. The two parameters admit
+independent invertible $\FF_2$-linear maps.
+\item For $(k,q)=(3,3),(7,3)$ put $r=(k+5)/4$ and let
+\[
+ H=\ker\big(\SL(\FF_3[t]/(t^r))\longrightarrow\SL(\FF_3)\big).
+\]
+Then $\G=H\rtimes(C_2^3\rtimes S_3)$ in its action on lines.
+The three signs and the permutation act on three specified
+cyclic subgroups of $H$ as in Section~\ref{sec:three}.
+The orders are $1\,296$ and $34\,992$, respectively.
+\end{itemize}
+\end{theorem}
+
+The corresponding full automorphism orders appear in Erskine's
+computations~\cite[Table~7.1, p.~105]{E}. The theorem identifies the groups
+and proves that these are all the exceptions.
+
+Here and below a description by generators includes their action
+on the graph. To obtain $\Aut CD(k,q)$, retain $\G$ in the
+semisymmetric cases. In the other cases adjoin the following
+interchange of the two parts, doubling the order.
+\begin{itemize}
+\item If $k\not\equiv3\pmod4$, exchange $U(a)$ and $V(a)$ for
+each $a$.
+\item If $k=3$ and $q$ is even, send $U(a)$ to $V(a)$ and
+$V(b)$ to $U(b^2)$. The square of this interchange is the field
+automorphism $x\mapsto x^2$. When $q=4$ one may also exchange
+the two parameters without squaring.
+\end{itemize}
+For $q=2$, let $P_2$ be the least power of two at least
+$\lceil k/2\rceil+2$. Each component is a cycle of length $2P_2$,
+with dihedral group of order $4P_2$. Finally the full group of
+$D(k,q)$ is the wreath product of the component group with the
+symmetric group on the components.
+
+\subsection{Earlier work and proof strategy}
+
+The cases $k=2,3$ are the Wenger graphs $W_1(q),W_2(q)$.
+Lazebnik and Viglione~\cite[Theorem~1]{LV} proved the
+vertex-transitivity criterion for them. The survey~\cite[Section~4.4.2]{LW} credits the full groups in these
+dimensions to Viglione's thesis~\cite{V}. See also Cara, Rottey
+and Van de Voorde~\cite[Theorem~3.10 and Corollary~5.2]{CRV} for a geometric treatment that
+includes $W_2(q)$ for odd $q\ge5$. We include the small
+dimensions to exhibit the exceptional actions and the change
+at dimension seven.
+
+Erskine~\cite[Theorem~7.4]{E} proved vertex transitivity for
+$k\not\equiv3\pmod4$. His Table~7.1 contains small group orders,
+and his Conjecture~7.10 predicts the general order for odd $q>3$.
+The printed conjecture puts the congruence on $q$.
+Graham~\cite[Theorem~1 and Remark~2]{G} proved the order formula
+with the intended congruence on $k$ and determined the groups
+for $k\ge4$ and odd $q>3$. The conjecture's separate assertion
+about regularity on $3$-arcs fails over extension fields, as
+Graham also shows. In that range
+Theorems~\ref{thm:which} and~\ref{thm:group} are his results.
+We treat all fields together to show why the argument changes
+at $q=3$ and in characteristic two.
+
+Here is the main difficulty. Nothing in the abstract graph
+labels a vertex with its first coordinate. Following Graham's
+use of blocks and normal quotients, we first recover the partition
+by this coordinate on \emph{at least one} side. For this we use the common normal quotient
+of Giudici, Li and Praeger~\cite[Theorem~1.1]{GLP}, together
+with the restriction on subgroups of prime-power index in
+Guralnick's theorem~\cite{Gu}. If both partitions are known, four
+successive changes of coordinate encode products in the field.
+If only one is known, the other side carries a regular group.
+Commutators in this group recover a low-degree curve and hence
+the missing restrictions on the labels.
+
+Section~\ref{sec:edges} constructs the edge group and
+Section~\ref{sec:labels} recovers a partition. In
+Section~\ref{sec:two} we handle two known partitions and rule
+out all remaining interchanges. Section~\ref{sec:one} identifies
+the regular group needed when only one partition is known.
+Sections~\ref{sec:odd} and~\ref{sec:even} determine its
+automorphisms in odd and even characteristic, respectively.
+Appendix~\ref{sec:fans} gives the independent proof by walks,
+and Appendix~\ref{sec:scope} records the scope of the formal
+proof and the finite computations.
+\section{Two operations on an edge}\label{sec:edges}
+
+\subsection{How much of a matrix specifies an edge?}
+
+We use the positive presentation of $D(k,q)$ in~\cite[Proposition~38 and the equations following it]{LW}.
+Write a point as $u$, a line as $l$, and put $x=u_1$, $y=l_1$.
+The incidence equations are
+\begin{equation}\label{eq:inc}
+ u_2+l_2=xy,\qquad u_3+l_3=xl_2,\qquad
+ u_i+l_i=\begin{cases}
+   y u_{i-2} & i\equiv0,1\pmod4,\\
+   x l_{i-2} & i\equiv2,3\pmod4
+ \end{cases}\quad(i\ge4).
+\end{equation}
+We stop at index $k$, so for $k=2$ only the first equation is used.
+We call $x$ and $y$ the \emph{labels} of the two vertices. An edge
+can be changed by adding $a$ to $y$ at fixed $u$, or by adding $b$
+to $x$ at fixed $l$. In each case~\eqref{eq:inc} determines all
+coordinates of the new edge.
+
+These operations have a useful polynomial description. See Hughes~\cite[Section~3.2]{H} for the walk matrix starting at the zero
+edge. For the regular edge action and coset description see
+Ustimenko~\cite{U}, in particular the results on pp.~224 and
+227 of the original edition discussed in~\cite[Section~1.2]{G}. We need the precision at an arbitrary starting edge.
+Extend the two coordinate lists indefinitely, subject to~\eqref{eq:inc}, and form
+\begin{equation}\label{eq:matrix}
+ M=\begin{pmatrix}
+ 1+u_2X^2+\sum_{j\ge0}u_{4j+6}X^{2j+4} &
+ yX+\sum_{j\ge0}l_{4j+4}X^{2j+3} \\
+ xX+\sum_{j\ge0}u_{4j+3}X^{2j+3} &
+ 1+l_2X^2+\sum_{j\ge0}l_{4j+5}X^{2j+4}
+ \end{pmatrix}.
+\end{equation}
+The extension always exists since we may choose further point
+coordinates and solve for the line. If $M=(P\ Q)$ in columns,
+$Q-yXP$ depends only on $u$ and $P-xXQ$ only on $l$. For example
+$[X^3](Q-yXP)_1=l_4-yu_2=-u_4$. All the other coefficients
+follow from the two branches of~\eqref{eq:inc}.
+Thus the changes described above act on the right by the shears
+\[
+       U(a)=I+aXE_{12},\qquad V(b)=I+bXE_{21}.
+\]
+In particular, moving to another edge at a vertex costs just one
+matrix multiplication.
+
+Put $N=\lceil k/2\rceil+2$. Work over $F[X]/(X^N)$, in the
+group $\mathcal J_N$ of determinant-one matrices congruent to $I$
+modulo $X$ with diagonal entries even in powers of $X$ and
+off-diagonal entries odd in powers of $X$. If $k\equiv3\pmod4$,
+factor out the central subgroup
+\begin{equation}\label{eq:blind}
+              \{I+cX^{N-1}E_{12}:c\in F\}.
+\end{equation}
+In all cases $G$ denotes the subgroup generated by $U(a),V(b)$
+in the resulting group. We retain the notation for their images.
+
+\begin{lemma}\label{lem:edges}
+Starting at any fixed edge, two words in the changes give the same
+edge if and only if they represent the same element of $G$.
+Points and lines of its component correspond to the sets $gU$ and
+$gV$, respectively, where $U=\{U(a):a\in F\}$ and similarly for
+$V$. Incidence is nonempty intersection.
+\end{lemma}
+\begin{proof}
+After the labels and $u_2,l_2$, the coordinates of indices
+$2i-1,2i$ contribute one entry each to the bottom and top rows of
+degree $i+1$, for $i\ge2$. The other coordinate of each index
+is recovered by incidence. Thus a return to the same edge requires
+$MW=M$ modulo $X^N$, except possibly for the top-row entry of degree
+$N-1$ when $k$ is odd. Here $W$ is the product of the changes.
+Since $M(0)=I$, multiplication by $M^{-1}$ leaves a discrepancy
+in this last position unchanged. For $k\equiv1\pmod4$ it is
+diagonal, so $\det W=1$ rules it out. For $k\equiv3\pmod4$
+it is exactly~\eqref{eq:blind}. Conversely that coefficient
+affects no coordinate of the given edge. This proves the return
+test, which applied to one word followed by the inverse of the
+other gives the first assertion. The second follows by varying
+the opposite endpoint.
+\end{proof}
+
+All components therefore have the same description. Isomorphisms
+between components preserve the two vertex types and extend to
+automorphisms of the whole graph by exchanging those components.
+Thus an automorphism carries the zero point and zero line to
+the respective endpoints of any prescribed edge. We take that
+zero edge as identity and work in its component.
+A zero-edge flip exchanges the two endpoints of this edge.
+Vertex transitivity of $D(k,q)$ is equivalent to a zero-edge flip.
+Vertex transitivity of any component is likewise equivalent
+to a zero-edge flip of the whole graph. An isomorphism with the
+zero component transports an interchange, an automorphism of
+that component extends by the identity elsewhere, and a global
+zero-edge flip restricts to that component.
+The coefficients of $X$ in positions $12,21$ are the labels $y,x$,
+respectively. Left multiplication by $G$ preserves incidence.
+So do independent scalings of the two parameters and a common field
+automorphism. Indeed a coefficient of a word in a fixed position
+and degree is a sum of alternating monomials with fixed numbers
+of $U$ and $V$ parameters. This observation works also when the
+product of the two scale factors is a nonsquare. If~\eqref{eq:blind} is absent, conjugation by the permutation matrix
+interchanging the two axes exchanges $U$ and $V$ and hence
+interchanges the parts.
+
+For $q=2$ the component is a cycle. To find its length let
+$W=U(1)V(1)$. The first term of $W-I$ is $X$ times the
+permutation matrix just used. In characteristic two
+$W^{2^i}-I=(W-I)^{2^i}$, whose first term is visible whenever
+$2^i<N$. In fact a missing position can occur only in odd degree
+at least three. Thus $W$ has order $P_2$, the least power of two
+at least $N$. The alternating walk around the cycle returns to
+its starting edge after $2P_2$ changes. This recovers the binary
+girth law of Cheng, Chen and Tang~\cite{CCT}, also proved by
+Hughes~\cite[Proposition~19]{H}.
+
+\subsection{Counting the edges}\label{sec:count}
+
+From this point through Section~\ref{sec:even}, assume $q>2$. We give the count because the generators
+used to prove it will also detect the extra symmetries. For known
+component counts see~\cite{LUWC,LVC}. We use
+$[g,h]=ghg^{-1}h^{-1}$ and say that a matrix \emph{starts in
+degree $j$} when the first nonzero term after $I$ has degree $j$.
+
+\begin{lemma}\label{lem:jets}
+Before quotienting by~\eqref{eq:blind}, the shears $U(a),V(b)$ generate $\mathcal J_N$
+unless $q=4$ and $N\ge4$. In that case they generate a subgroup
+of index four, containing all matrices congruent to $I$ modulo
+$X^4$. In every case $|G|=q^{m+1-\delta}$.
+\end{lemma}
+\begin{proof}
+At each odd degree there are two free off-diagonal entries.
+At each positive even degree there is one free diagonal entry
+since the determinant determines the other. For matrices starting
+in an even degree the leading coefficient has trace zero. It is
+enough to generate each possible leading term, cancel it, and
+continue to the next degree.
+
+In odd characteristic the first term of the commutator of two
+matrices starting in degrees $i,j$ is their matrix bracket in
+degree $i+j$, provided it is nonzero. The bracket of $E_{12}$
+and $E_{21}$ gives $\diag(1,-1)$. Bracketing this with either
+unit gives that unit times $2$ or $-2$. Induction now generates
+every required coefficient.
+
+Suppose the characteristic is two. Here $\diag(1,-1)=I$ and
+the preceding induction stops. We keep an even degree and the
+following odd degree together. Through degrees two and three,
+after removing degree one, the commutator $[U(a),V(b)]$ gives
+\begin{equation}\label{eq:low}
+                       (ab,a^2b,ab^2)
+\end{equation}
+in positions $11,12,21$ of the corresponding degrees. These
+triples add under multiplication. Their span over $\FF_2$ is
+all that is possible at these degrees, since the subgroup
+killing the labels is generated by rectangular commutators.
+Indeed their subgroup is normalized by $U$ and $V$ by the
+identities for $[uu',v]$ and $[u,vv']$, and the quotient has
+just the two additive label groups.
+
+For $q\ge8$ the triples span $F^3$. A trace functional with
+coefficients $\alpha,\beta,\gamma$ vanishing on them gives,
+on varying $b$,
+\[
+       \alpha a+\beta a^2+(\gamma a)^{q/2}=0
+                 \quad(a\in F).
+\]
+The exponents are distinct and less than $q$. For $q=4$ the
+last entry of~\eqref{eq:low} is the square of the second and
+the first two span $F^2$ by the same trace argument. If degree
+three is omitted one retains just $ab$. If only its upper slot
+is lost, $(ab,ab^2)$ spans $F^2$, also for $q=4$.
+
+For the higher degrees we record a formula for later use.
+Write $g=\left(\begin{smallmatrix}A&B\\C&D\end{smallmatrix}\right)$
+before truncation. Direct multiplication gives
+\begin{equation}\label{eq:bracket}
+ [g,U(x)]-I=
+ \begin{pmatrix}
+ xXAC&xX(1+A^2)+x^2X^2AC\\
+ xXC^2&xXAC+x^2X^2C^2
+ \end{pmatrix}.
+\end{equation}
+Interchanging the axes gives the corresponding formula for $V$.
+Put $g_3=[V(b),U(a)]$ and $g_5=[g_3,V(c)]$. Since the entries
+$B,C,D$ of $g_3$ are $a^2bX^3,ab^2X^3,1+abX^2+a^2b^2X^4$,
+\begin{equation}\label{eq:g5}
+ g_5=I+a^2bcX^4I+a^2bc(b+c)X^5 E_{21}\pmod {X^6}.
+\end{equation}
+Taking $b=c$ supplies every scalar in degree four. Distinct
+nonzero $b,c$ give every lower coefficient in degree five as
+$a$ varies. Interchanging the axes gives the upper ones.
+
+Suppose now that $j\ge5$ is odd and we have obtained a word
+$g_j$ with diagonals $1$ modulo $X^{j-1}$, lower entry
+$dX^j$ modulo $X^{j+2}$ and upper entry zero modulo $X^{j+2}$.
+Then~\eqref{eq:bracket} gives
+\begin{equation}\label{eq:pair}
+  [g_j,U(x)]=I+xdX^{j+1}I+x^2dX^{j+2}E_{12}
+                            \pmod {X^{j+3}}.
+\end{equation}
+The terms involving $1+A^2$ start no earlier than $2j-1>j+2$.
+Use the other direction at the next step. For fixed $xd\ne0$,
+two distinct choices of $x$ cancel the scalar and yield a pure
+off-diagonal term. All its nonzero values arise this way, since
+every nonzero element of $F$ is a sum of two distinct nonzero
+elements. Thus every pair of degrees is generated. At the last
+degree we simply retain the available entries.
+
+Before quotienting, the number of free field entries is
+$2\lfloor N/2\rfloor+\lfloor(N-1)/2\rfloor$, with the one
+loss at $q=4$ just described. Factoring out~\eqref{eq:blind}
+removes one entry when $k\equiv3\pmod4$, except at
+$(k,q)=(3,4)$. There the subgroup in~\eqref{eq:blind} meets
+the generated group trivially, since a pure upper entry in
+degree three would violate the square relation in~\eqref{eq:low}. Substitution gives
+the stated exponent.
+\end{proof}
+
+In particular the degree-one map $G\to F^2$ is its Frattini
+quotient. Indeed $G$ is a finite \mbox{$p$-group} generated by the two
+elementary abelian groups $U,V$, and all $2e$ independent
+generators survive in this quotient. We will use the elementary
+consequence that a subgroup mapping onto both coordinates
+jointly must equal $G$.
+\section{Recovering a partition from the graph}\label{sec:labels}
+
+There are two partitions into $q$ classes, one for the points
+and one for the lines, given by equality of labels. We do not
+assume that an automorphism respects either of them. The next
+lemma is the only part of the first reduction that uses the
+classification of finite simple groups.
+
+\begin{lemma}\label{lem:simple}
+Let $p$ be a prime and $S$ a finite nonabelian simple group.
+Any proper subgroup
+of $p$-power index is maximal, self-normalizing and has no proper
+subgroup of $p$-power index. If a direct product of nonabelian
+simple groups acts faithfully and transitively on a set of
+$p$-power size, a stabilizer is the product of its intersections
+with the factors. Each intersection is nontrivial and has the
+three properties above in its factor. The stabilizer itself has
+no proper subgroup of $p$-power index.
+\end{lemma}
+\begin{proof}
+This argument shortens Graham's prime-power-index step~\cite[Proposition~10]{G} and applies to every prime.
+The actions in Guralnick's Corollary~2~\cite{Gu} are primitive,
+including the rank-three case. This proves maximality. A subgroup
+of the indicated index is nontrivial, so simplicity gives
+self-normalization. A smaller subgroup of $p$-power index in it
+would contradict the same maximality assertion applied to the
+smaller subgroup in $S$.
+
+For the product let $B$ be a stabilizer. Each factor $S_i$ is
+normal, so its orbits have equal size, a power of $p$. Faithfulness
+makes this size greater than one. The projection of $B$ to $S_i$
+normalizes $B\cap S_i$ and hence equals it. This proves the
+product assertion. A subgroup of $p$-power index in $B$ meets
+each direct factor of $B$ in $p$-power index, and so contains
+them all.
+\end{proof}
+
+\begin{proposition}\label{prop:one}
+At least one of the two label partitions is invariant under
+$\G$. If the graph admits an interchange, both partitions are
+invariant under $\G$ and every interchange carries each to the
+other.
+\end{proposition}
+
+\begin{proof}
+First, as in Graham~\cite[Lemma~5]{G}, every proper block
+of $\G$ on points lies in one label class. To see this, take a block containing the identity point
+$U$. The subgroup of $G$ stabilizing the block contains $U$
+and is transitive on it, since $G$ is transitive on points.
+The scalings fix $U$ and hence normalize this subgroup. Its
+projection to the two labels contains one full axis. If it
+contained an element off that axis, scaling would give the
+whole of $F^2$. The Frattini argument at the end of
+Section~\ref{sec:count} would make the block improper.
+The assertion for lines follows in the same way.
+
+Suppose a normal subgroup of $\G$ is transitive on points and
+intransitive on lines. Every one of its line orbits then meets
+the star of a fixed point. Since the $q$ neighbours have distinct
+labels, there must be exactly $q$ orbits, the label classes.
+The argument works in either direction. If neither partition
+is invariant, every normal subgroup is therefore transitive on
+both sides or intransitive on both.
+
+We now specialize the normal-quotient argument of~\cite[Theorem~1.1 and Section~5]{GLP}. Assuming neither partition is
+invariant, choose $M\lhd\G$ maximal among
+the normal subgroups intransitive on both sides. Project each
+vertex to its $M$-orbit and join two orbits when they contain an
+incident pair. This projection is locally bijective. Indeed the
+neighbours of any representative have different labels and each
+adjacent orbit meets this neighbourhood. It follows also that
+$M$ acts freely on vertices, since an element fixing a vertex
+fixes its neighbours and then the whole component.
+
+The quotient is connected, has valency $q$, and has a power of
+$p$ vertices on each side, at least $q$. Every nonidentity normal
+subgroup of $\G/M$ is transitive on both sides by maximality.
+In particular $\G/M$ acts faithfully on each side. Every local
+action is doubly transitive, since the original translations and
+scalings still induce the affine group on the neighbours.
+
+Take a minimal nonidentity normal subgroup $W$ of $\G/M$.
+If it is abelian, it is regular on both parts. We use the
+regularity obstruction of Graham~\cite[Lemma~8, Case~A1]{G}. Let $l_0$ be
+incident with $u_0$ and write the neighbours of $u_0$ as
+$w_i l_0$, $w_i\in W$. They include $l_0$, and the $w_i$
+generate $W$ by connectedness. An element fixing $u_0$ and all
+these neighbours centralizes every $w_i$ by regularity on
+lines. It therefore fixes both parts pointwise. But the scaling
+which multiplies point labels alone by a nonidentity scalar
+fixes the zero point and all its neighbours, and still moves
+point labels in the quotient. This uses $q>2$.
+
+Otherwise $W$ is a direct product of nonabelian simple groups.
+At each vertex its stabilizer is normal in the local stabilizer
+in $\G/M$, so its action on neighbours is transitive or trivial
+by primitivity. The first possibility gives a subgroup of index
+$q$, excluded by Lemma~\ref{lem:simple}. Hence every
+$W$-stabilizer fixes every neighbour. The stabilizers of two
+adjacent vertices therefore contain each other. They coincide
+throughout the connected quotient and faithfulness makes them
+trivial, again contradicting the lemma.
+
+This proves the first assertion. An interchange normalizes
+$\G$ and takes an invariant partition into $q$ classes to such
+a partition on the opposite side. By the block assertion at
+the start, the latter must also be the label partition.
+\end{proof}
+\section{When both label partitions are known}\label{sec:two}
+
+Assume that $\G$ preserves both partitions. This section also
+applies to any proposed interchange, by Proposition~\ref{prop:one}.
+Compose with a left translation to fix the identity edge. Let
+$f,g$ be the resulting permutations of the line and point labels,
+respectively, interpreted as labels on the opposite sides for
+an interchange. They fix zero. Once we prove that they are additive,
+the image of every word is known. A change by $a$ at any label
+$z$ then becomes a change by $f(z+a)-f(z)=f(a)$, and similarly
+for $g$.
+
+\subsection{Rectangles in the labels}
+
+Let $K$ be the subgroup of $G$ with both labels zero.
+Its left action is precisely the kernel in $\G$ of the action
+on the two label sets. Indeed $K$ is transitive on edges with
+both labels zero. A label-preserving map fixing one edge fixes
+its neighbours and hence the whole component. Consequently
+the automorphism fixing the identity edge acts on $K$ by
+conjugation, even in the interchange case. For
+\[
+       R(a,b)=[U(a),V(b)]
+\]
+this action sends $R(a,b)$ to $R(f(a),g(b))$, or to
+$R(g(b),f(a))^{-1}$ in the interchange case. To see this,
+follow the four changes of the labels
+\[
+    (0,0),\quad(a,0),\quad(a,b),\quad(0,b),\quad(0,0).
+\]
+The two labels return to zero, but the edge may have changed.
+Comparing the resulting edges gives the claimed conjugation rule
+without using additivity.
+
+For a matrix of $K$ use subscripts for coefficients of $X$,
+with $A,B,C,D$ as in~\eqref{eq:bracket}. In all formulas retain
+only the positions present in $G$. This includes a last
+diagonal entry recovered using the determinant. For example
+at $k=5$ the identity $A_4=A_2^2-D_4$ holds on $K$. We first handle odd
+characteristic, where the ordinary commutator subgroup suffices.
+
+\begin{lemma}\label{lem:oddrect}
+In the two-partition setup above, for odd $q$ the permutations
+$f,g$ have the form
+$f(a)=\lambda a^\theta$, $g(b)=\mu b^\theta$, for some
+$\lambda,\mu\in F^\times$ and $\theta\in\Gal(F/\FF_p)$.
+\end{lemma}
+\begin{proof}
+We refine the rectangular-commutator argument of
+Graham~\cite[Lemma~4(3)]{G}.
+The map with coordinates
+\[
+              A_2,\quad B_3,\quad C_3,\quad A_4-A_2^2/2
+\]
+is additive on products in $K$. The correction in the last
+coordinate removes the cross term $A_2 A'_2$, where primes
+refer to the second factor. Its kernel is
+$[K,K]$. In fact the kernel consists of matrices trivial through
+degree four. Every higher odd degree $j$ is generated by
+brackets of degrees $2,j-2$, and every higher even degree by
+brackets of degrees $3,j-3$, as in Lemma~\ref{lem:jets}.
+On $R(a,b)$ these coordinates are
+\begin{equation}\label{eq:oddrect}
+                ab,\quad -a^2b,\quad ab^2,\quad a^2b^2/2.
+\end{equation}
+
+Conjugation therefore gives $\pm f(a)g(b)$ as an $\FF_p$-linear
+function of the available entries of~\eqref{eq:oddrect}. Extend
+this function linearly to the ambient space. An additive map
+$F\to F$ is represented by a linear combination over $F$ of
+$z^{p^i}$, $0\le i<e$, by independence and dimension.
+It follows that the exponent pairs of $f(a)g(b)$ belong to
+\[
+         \bigcup_{0\le i<e}
+         \{p^i,2p^i\}\times\{p^i,2p^i\}.
+\]
+Here we represent functions by polynomials of degree less than
+$q$ in each variable. The two supports occur as a Cartesian
+product, and the sets $\{p^i,2p^i\}$ are disjoint. Thus for
+one common $i$ each permutation is a polynomial of degree at
+most two in $z^{p^i}$. A genuine quadratic cannot permute an
+odd field, by reflection in its axis. This proves the claim.
+\end{proof}
+
+\subsection{The extra coordinates in characteristic two}
+
+Write $\Phi(K)=K^2[K,K]$ in characteristic two. The quotient
+$K/\Phi(K)$ is the largest elementary abelian quotient of $K$.
+The scalar in degree two that obstructed the generation argument
+in Lemma~\ref{lem:jets} now leaves two further coordinates.
+
+\begin{lemma}\label{lem:fratt}
+If $q=2^e\ge8$, the following map induces an injection of
+$K/\Phi(K)$ into the additive group of the displayed
+coordinate space over $F$:
+\[
+       (A_2,B_3,C_3,B_5+A_2B_3,C_5+A_2C_3).
+\]
+Here an unavailable coordinate is omitted; at $k=7$ the entire
+coordinate $B_5+A_2B_3$ is omitted. On $R(a,b)$ the map
+has values
+\begin{equation}\label{eq:five}
+               (ab,a^2b,ab^2,a^3b^2,a^2b^3).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Matrix multiplication and $A_2=D_2$ give additivity and the
+formula. To identify the kernel, remove the scalar in degree
+four by multiplying by a square $R(a,b)^2$. This square starts
+with $(ab)^2X^4I$ after the identity for $ab\ne0$, and has no
+term of degree five. It remains to generate all pairs of degrees
+$6,7$ and higher inside $[K,K]$.
+
+For odd $j\ge3$ and $h\in K$, direct multiplication yields
+\[
+ [h,I+uX^j E_{12}]
+  = I+uC_3 X^{j+3}I+u A_2^2 X^{j+4}E_{12}
+                                      \pmod {X^{j+5}},
+\]
+where the coefficients are those of $h$. This is~\eqref{eq:bracket} with $xX$ replaced by $uX^j$ and
+$2j+3>j+4$. We may prescribe $C_3$ and $A_2$ freely and may
+also interchange the axes in the full matrix group, by
+Lemma~\ref{lem:jets}. Taking images in $G$ gives every
+available coefficient, including a final unpaired scalar.
+This proves the kernel assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:add}
+In the two-partition setup above, in characteristic two the
+permutations $f,g$ are additive.
+For $N\ge5$ they are independent scalings of one common field
+automorphism.
+\end{lemma}
+\begin{proof}
+For $q=4$ every permutation fixing zero is additive. Let $q\ge8$
+and write $\nu_i=2^i$ with indices read modulo $e$. The first
+coordinate in Lemma~\ref{lem:fratt} shows, as in
+Lemma~\ref{lem:oddrect}, that the support of $f(a)g(b)$ is
+contained in the pairs
+\[
+ (\nu_i,\nu_i),\quad(2\nu_i,\nu_i),\quad(\nu_i,2\nu_i),\quad
+ (3\nu_i,2\nu_i),\quad(2\nu_i,3\nu_i),
+\]
+using positive residues modulo $q-1$. This list is an upper
+bound, with more entries than needed at low precision. The
+$3\nu_i$ are distinct and disjoint from the $\nu_i$, by cyclic
+shift of their binary digits. If $3\nu_i$ occurs in $f$, then
+$g$ has only exponent $2\nu_i$. But the coordinate $f(a)g(b)^2$
+would have the forbidden pair $(3\nu_i,4\nu_i)$. Both degree-three
+coordinates are available whenever degree five occurs, so this
+argument also works for an interchange. The same reasoning
+applies to $g$. Only powers of two remain, proving additivity.
+
+Returning to all even $q\ge4$, we can now replace every
+parameter in a word by its image.
+If $N\ge5$, congruence modulo $X^6$, truncated to visible
+entries, is preserved. For $N\le6$ this is equality in $G$.
+For larger $N$ let $T$ be the normal closure of all words
+$[g_5(a,b,c),U(x)]$ and the words obtained by interchanging
+the two shears. Here $g_5$ is the exact nested commutator
+in~\eqref{eq:g5}. Each generator, even after parameter
+replacement and possible reversal of directions, is trivial
+through degree five by~\eqref{eq:g5} and~\eqref{eq:pair}.
+So both $T$ and its image lie in the reduction kernel.
+
+Conversely these generators give all pairs in degrees six
+and seven by the two-choice cancellation in the proof of
+Lemma~\ref{lem:jets}. Commuting with further shears stays
+inside $T$ by normality and supplies every subsequent pair
+by~\eqref{eq:pair}. Cancelling successive terms shows that
+$T$ is the entire kernel. This proves invariance.
+
+Taking $c=b$ in~\eqref{eq:g5} gives the scalar $(ab)^2$ in
+degree four and zero in degree five. Comparison of two such
+words shows that $f(a)g(b)$ depends only on $ab$, since the
+scalar remains visible and squaring is injective. Setting one
+factor equal to $1$ in the two ways gives
+\[
+       \frac{f(a)}{f(1)}=\frac{g(a)}{g(1)}=\theta(a),
+             \qquad \theta(ab)=\theta(a)\theta(b).
+\]
+Together with additivity this proves the second assertion.
+\end{proof}
+
+\subsection{Interchanges and the low dimensions}
+
+\begin{proposition}\label{prop:noswap}
+For $k\equiv3\pmod4$ and $q>2$, there is no interchange unless
+$k=3$ and $q$ is even.
+\end{proposition}
+\begin{proof}
+An interchange would put us in the two-partition case. In odd
+characteristic, or if $k\ge7$, the preceding lemmas would
+force the parameter replacements to be two scalings and a
+common field automorphism, with the directions exchanged.
+In the group \emph{before} taking~\eqref{eq:blind}, choose a
+word equal to $I+X^{N-1}E_{12}$. This is possible by
+Lemma~\ref{lem:jets}, including for $q=4$ and $N\ge6$.
+The word fixes the initial edge. Its image has nonzero lower
+entry in degree $N-1$ and is otherwise the identity to this
+precision. Indeed alternating monomials in each coefficient
+scale together, and the axes have been exchanged. That lower
+entry is visible. This contradiction proves the assertion.
+\end{proof}
+
+It remains to identify the actions for $N\le4$ in characteristic
+two. For $N=3$ the rectangle depends precisely on $ab$, giving
+the field automorphism as above. For $N=4$ the group $K$ is
+central, since the leading degree-two coefficient is scalar.
+The commutator is the bilinear map over $\FF_2$ given by
+\begin{equation}\label{eq:tensor}
+    R(a,b)=(ab,a^2b,ab^2)\quad(k=4),\qquad
+    R(a,b)=(ab,ab^2)\quad(k=3).
+\end{equation}
+Every element of $G$ has a unique expression $U(a)V(b)z$
+with $z\in K$. Multiplication uses addition and just the
+central commutator~\eqref{eq:tensor}. Thus additive bijections
+on $U,V,K$ compatible with this map give graph automorphisms.
+
+In particular for $k=3$ the assignments
+\[
+ U(a)\longmapsto V(a),\qquad V(b)\longmapsto U(b^2),\qquad
+         (s,t)\longmapsto(t,s^2)\quad\text{on }K
+\]
+give an interchange. Its square is the common Frobenius.
+By Proposition~\ref{prop:one}, both partitions are therefore
+invariant in this case too. This proves
+Theorem~\ref{thm:which}, in view of
+Proposition~\ref{prop:noswap}, the edge model in
+Section~\ref{sec:edges} and the binary calculation.
+
+For $(k,q)=(3,4),(4,4),(4,8)$ the induced map
+$F\otimes_{\FF_2} F\to K$ is an isomorphism. Indeed it is
+surjective by~\eqref{eq:low}, and the dimensions agree,
+$e^2=2e$ for $(3,4)$ and $(4,4)$, and $e^2=3e$ for $(4,8)$. Independent additive
+bijections on the two factors are therefore possible, as is
+the exchange of factors. Lemma~\ref{lem:add} proves that
+there are no other part-preserving actions fixing the edge.
+
+In the remaining cases let $i,j$ be indices of powers of two
+occurring respectively in $f,g$. For $k=4$, $e\ge4$, the
+three outputs in~\eqref{eq:tensor} require $j-i$ and
+$j-i\pm1$ all to belong to $\{0,1,-1\}$ modulo $e$.
+Thus $j=i$. For $k=3$, $e\ge3$, the two outputs require
+$j-i,j-i+1\in\{0,1\}$, again giving $j=i$. The supports
+each consist of a single common power. This finishes
+Theorem~\ref{thm:group} whenever both partitions are invariant.
+\section{When only one partition is known}\label{sec:one}
+
+Assume now that one label partition is invariant under $\G$
+and the other is not. By Proposition~\ref{prop:one} and the
+interchanges already constructed, we need consider only
+\[
+       k=4r-5,\qquad r\ge2,\qquad N=2r,
+\]
+with $r\ge3$ in characteristic two. Denote the side with
+invariant labels by $\mathcal A$ and the other side by
+$\mathcal B$. The letters do not prescribe which side consists
+of points. That distinction will matter over $\FF_3$.
+
+\subsection{A regular action on the opposite side}
+
+Let $H$ be the subgroup of $G$ changing the $\mathcal A$-label
+by zero. Each vertex of $\mathcal B$ lies on just one edge
+whose $\mathcal A$-label is zero. Thus $H$ acts regularly on
+$\mathcal B$. Identify the vertices there with $H$, taking the
+initial vertex to $1$. A move through an $\mathcal A$-vertex
+of label $x$ which increases the $\mathcal B$-label by $a$ is
+right multiplication by
+\[
+        T_x(a)=V(x)U(a)V(-x)
+\]
+if $\mathcal A$ consists of points. If $\mathcal A$ consists
+of lines, first exchange the matrix axes and the names of the
+two shears. The same formula then applies. Such moves generate
+$H$ by connectedness. The neighbourhoods of the $\mathcal A$-vertices
+are exactly the sets $hT_x(F)$.
+
+Put $t=X^2$. Multiply the upper-right entry by $X$ and divide
+the lower left by $X$. This is diagonal conjugation over Laurent
+series, and all resulting entries are polynomials in $t$ for a
+word in the $T_x$. We get
+\begin{equation}\label{eq:slope}
+       T_x(a)=I+atN_x,\qquad
+       N_x=\begin{pmatrix}-x&1\\-x^2&x\end{pmatrix},
+                   \qquad N_x^2=0 .
+\end{equation}
+Write $\widehat H$ for the group generated by~\eqref{eq:slope}
+modulo $t^{r+1}$. To obtain $H$ from $\widehat H$, retain the
+entries through the degrees in the following table.
+\[
+\begin{array}{c|ccc}
+  \mathcal A&\text{diagonals}&\text{upper right}&\text{lower left}\\ \hline
+  \text{points}&r-1&r-1&r-1\\
+  \text{lines}&r-1&r&r-2
+\end{array}
+\]
+Indeed~\eqref{eq:blind} removes the last upper entry before
+the change of variable in the first case and the last lower
+entry in the second. These projections respect multiplication.
+In the second case a discarded lower coefficient can first
+affect a diagonal in degree $r$ and the upper entry in degree
+$r+1$, since all off-diagonal entries are multiples of $t$.
+
+The following generation property will be used once in proving
+normality. We give the proofs together with the calculations of
+the abelianizations in Sections~\ref{sec:odd} and~\ref{sec:even}.
+They use only the matrices~\eqref{eq:slope}, independently
+of the normality proposition that follows.
+
+\begin{lemma}\label{lem:delete}
+For $q\ge5$ the subgroups $T_x(F)$ with any one $x$ omitted
+generate $\widehat H$, and hence $H$. Equivalently in the
+component, any two vertices of $\mathcal B$ can still be
+joined after all $\mathcal A$-vertices of one label are deleted.
+\end{lemma}
+
+\subsection{Why the regular group is normal}
+
+\begin{proposition}\label{prop:normal}
+Under the one-partition assumption, $H$ is normal in $\G$.
+\end{proposition}
+
+\begin{proof}
+Let $L\lhd\G$ be the kernel on the $\mathcal A$-labels, so
+$H\le L$. Choose a maximal member $M$ of the family of normal
+subgroups of $\G$ contained in $L$ and intransitive on
+$\mathcal B$. Its orbits on each side are proper blocks, hence
+contained in label classes. As in Proposition~\ref{prop:one},
+$M$ is free on vertices and the projection to the orbit graph
+is locally bijective.
+
+\smallskip
+\noindent\emph{The orbit graph has no four-cycle.}
+We use the rectangle-lifting argument of
+Graham~\cite[Lemma~6(3)]{G}.
+The $\mathcal B$-orbits of $M$ are strictly smaller than
+label classes. Otherwise they would give the second invariant
+partition. A four-cycle would lift to a walk between two vertices
+of the same $\mathcal B$-orbit. Translate the initial edge to
+the identity. The labels along the lifted walk, starting on
+$\mathcal B$, would be
+\[
+                  0,\quad0,\quad a,\quad b,\quad0
+                       \qquad (a,b\ne0).
+\]
+When $\mathcal B$ consists of lines, the last line equals the
+translate of the first by $R(a,b)$. Indeed the final $V(-b)$
+in this word merely restores the point label to zero. Thus
+$R(a,b)$ stabilizes the initial block. The scalings fix this
+block and give all rectangles $R(a',b')$. These generate $K$,
+which is transitive on the $\mathcal B$-vertices of label zero.
+This contradicts the strict containment. The argument for points
+exchanges the two shears.
+
+In particular $\G/M$ acts faithfully on the $\mathcal B$-side
+of the orbit graph. Fixing that side pointwise fixes each
+opposite vertex, since distinct opposite vertices cannot share
+two neighbours. An element fixing all orbits agrees with an
+element of $M$ on one vertex and then everywhere by local
+bijectivity.
+
+\smallskip
+\noindent\emph{A minimal normal subgroup is abelian.}
+Choose a minimal nonidentity normal subgroup $W$ of $\G/M$
+contained in $L/M$. It exists since $H$ is transitive on
+$\mathcal B$. By maximality of $M$, the group $W$ is transitive
+on the $\mathcal B$-side of the orbit graph. Its orbits on the
+other side are precisely the $q$ label classes. Indeed every
+$\mathcal B$-vertex has one neighbour of each $\mathcal A$-label,
+and $W$ preserves those labels. For the same reason the
+stabilizer in $W$ of any $\mathcal A$-vertex is transitive on
+its neighbours.
+
+Suppose that $W=\prod_i S_i$ is a product of nonabelian simple
+groups. By Lemma~\ref{lem:simple}, the $\mathcal B$-side can be
+identified with $\prod_i S_i/P_i$, where $\prod_i P_i$ fixes
+the initial vertex. As in Graham~\cite[Lemma~9 and
+Appendix~C.13]{G}, every overgroup of this stabilizer in $W$
+is obtained by replacing some $P_i$ by $S_i$. Indeed each
+projection is either $P_i$ or $S_i$ by maximality. In the latter
+case the intersection with $S_i$ is normal in $S_i$ and
+contains $P_i\ne1$.
+
+For each label $x$, the initial vertex has one neighbour of
+label $x$. Its stabilizer contains $\prod_i P_i$, and its
+neighbourhood is therefore obtained by varying a nonempty
+set $I_x$ of coordinates freely. The sets $I_x$ are pairwise
+disjoint, since otherwise two such neighbourhoods would share
+at least two vertices. This description holds throughout by
+translation in $W$. For $q=3,4$ it is impossible already by
+size, since a nonabelian simple group has no proper subgroup
+of index at most four. For $q\ge5$, delete one label $x$ on
+the $\mathcal A$-side. No remaining move can change a coordinate
+in $I_x$, so the $\mathcal B$-side becomes disconnected. But
+paths avoiding that label in the original graph project to
+paths avoiding it here, contrary to Lemma~\ref{lem:delete}.
+This proves the assertion.
+
+\smallskip
+\noindent\emph{The preimage of $W$ is $H$.}
+The abelian group $W$ is regular on the $\mathcal B$-side.
+For label $x$, all the $\mathcal A$-vertices of that label
+have the same stabilizer $W_x$ in $W$, of order $q$ by local
+transitivity and regularity. These subgroups generate $W$ by
+connectedness. The image of $H$ normalizes every $W_x$ since
+it preserves all $\mathcal A$-labels.
+
+We use Graham's fixed-point count~\cite[Lemma~7]{G}.
+Fix $x,y$. Let $T_y(F)$ act by conjugation on $W_x\setminus\{1\}$.
+Scaling the $\mathcal B$-labels by $\lambda$ normalizes $W_x$
+and conjugates $T_y(a)$ to $T_y(\lambda a)$. Thus each of
+the $q-1$ nonzero parameters fixes the same number $f$ of
+elements. Burnside counts $q-1$ fixed points for the identity parameter
+and $f$ for each of the other $q-1$ parameters. The number of orbits is
+\[
+                     \frac{(q-1)(1+f)}q.
+\]
+Its integrality forces $f=q-1$. Thus the image of $H$ centralizes
+$W$. The centralizer of a regular abelian permutation group is
+the group itself, as is seen by prescribing the image of $1$.
+By faithfulness the image of $H$ lies in $W$. The preimage of
+$W$ has order $|M||W|=|\mathcal B|=|H|$ since $M$ acts freely.
+It is therefore $H$.
+\end{proof}
+
+The action of $\G$ on $\mathcal B$ is faithful. Indeed the
+original graph has no four-cycle, as follows also from~\eqref{eq:inc} by comparing two common neighbours in the
+first two coordinates. An automorphism fixing the initial
+$\mathcal B$-vertex therefore acts by an automorphism of the
+regular group $H$. It permutes the $q$ subgroups corresponding
+to the neighbours of that vertex. Consequently
+\begin{equation}\label{eq:local}
+                 T_x(a)\longmapsto T_{\sigma(x)}(g_x(a)),
+\end{equation}
+where $\sigma$ permutes $F$ and the $g_x$ are additive
+permutations of $F$. If every such map has $g_x$ independent
+of $x$, the $\mathcal B$-label increments on every path transform
+by one additive permutation. Summing along a path from the
+initial vertex then recovers the second invariant partition,
+a contradiction. We are left with a concrete question about~\eqref{eq:local}. When can two of the maps $g_x$ differ?
+
+\section{Odd characteristic and the two ternary exceptions}\label{sec:odd}
+
+In odd characteristic the first coefficient of the matrices~\eqref{eq:slope} usually suffices. We first isolate a fact
+about low-degree curves which will apply again in characteristic
+two.
+
+\begin{lemma}\label{lem:curve}
+Let $v(s)=(1,s,\ldots,s^n)^{\mathsf T}$, $n\ge1$, and let
+$\pi$ permute $F$. Suppose an $(n+1)$-square matrix $M$ over
+$F$ satisfies
+\[
+                       Mv(s)=c(s)v(\pi(s))\qquad(s\in F).
+\]
+If $q>2n$, the function $c$ is constant. The same conclusion
+holds for $(n,q)=(4,8)$.
+\end{lemma}
+\begin{proof}
+If $M=0$, the first coordinate of $v(\pi(s))$ gives
+$c(s)=0$ for every $s$. Suppose now $M\ne0$. If its rank were $j<n+1$, at most $n+1-j$
+of the columns $v(s)$ could lie in its kernel, and its image
+could contain at most $j$ of the distinct columns $v(\pi(s))$,
+by the Vandermonde determinant. This would give $q\le n+1$.
+Thus $M$ is invertible and $c$ never vanishes.
+
+If $q>2n$, write $F_0,\ldots,F_n$ for the row polynomials of
+$Mv(s)$. Each has degree at most $n$. The equalities
+$F_0 F_{j+1}=F_1 F_j$ hold identically by the root bound.
+Write $F_1/F_0=P/Q$ in lowest terms. Then
+$F_j=F_0(P/Q)^j$ and $Q^n$ divides $F_0$. A nonconstant
+$Q$ would be linear and give a field zero of $F_0$. Thus
+$Q$ is constant. The ratio is nonconstant since $\pi$ is a
+permutation, so $\deg F_n\le n$ forces $F_0$ to be constant.
+
+If $(n,q)=(4,8)$, use the orthogonal complement of the row
+space instead. Let $V$ have columns $v(s)$ and $Z$ have columns
+$z(s)=(1,s,s^2)^{\mathsf T}$. Then $\ker V=\operatorname{im} Z^{\mathsf T}$,
+since the sums of powers of degrees $0$ through $6$ over $F$
+vanish and the ranks are $5$ and $3$. Write $MV=VR$, with
+$R e_s=c(s)e_{\pi(s)}$, where $(e_s)_{s\in F}$ is the
+standard basis of $F^F$. The matrix $R$ preserves $\ker V$,
+so $R Z^{\mathsf T}=Z^{\mathsf T}L^{\mathsf T}$ for some
+invertible $L$. Reading row $\pi(s)$ gives
+$Lz(\pi(s))=c(s)z(s)$. The degree-two case proves the claim.
+\end{proof}
+
+Here is how to use the lemma. Suppose the abelianization of $H$
+is an additive space over $F$ in which the elements $T_x(a)$
+have coordinates $a v(x)$. Write the map induced by~\eqref{eq:local} as $\sum_i M_i z^{p^i}$ on column vectors,
+with powers taken coordinatewise, and write
+$g_x(a)=\sum_i c_i(x)a^{p^i}$. Comparing coefficients of $a^{p^i}$, for $0\le i<e$,
+gives
+\begin{equation}\label{eq:moore}
+              M_i v(x^{p^i})=c_i(x)v(\sigma(x)).
+\end{equation}
+Since $x\mapsto x^{p^i}$ permutes $F$, the lemma shows that
+every $c_i$ is constant in its stated range. This is exactly
+the independence of $g_x$ that we need.
+
+\subsection{The first coefficient}
+
+Let $q$ be odd. In~\eqref{eq:slope} the matrices $N_x$ at any
+three distinct arguments form a basis of $\slie(F)$, by the
+Vandermonde determinant. Thus these three subgroups generate
+the entire principal congruence group
+\[
+ \widehat H=\ker\big(\SL(F[t]/(t^{r+1}))\longrightarrow\SL(F)\big).
+\]
+Indeed their first coefficients span the space of traceless
+matrices. Bracketing a term of degree one with terms in degree
+$j$ generates all traceless terms in degree $j+1$, because
+$[\slie(F),\slie(F)]=\slie(F)$. Cancelling successive terms
+proves the assertion, including Lemma~\ref{lem:delete} for odd
+$q\ge5$. The same proof identifies the lower central series
+$\gamma_1=\widehat H$, $\gamma_{i+1}=[\gamma_i,\widehat H]$
+with congruence modulo $t^i$ at level $i$. For $H$ take the
+images of these subgroups under the projection in
+Section~\ref{sec:one}.
+
+The abelianization of $H$ is consequently given by the visible
+first coefficients. Absorbing signs into the choice of basis,
+the directions are
+\[
+   v(x)=(1,x,x^2)^{\mathsf T},\qquad
+   v(x)=(1,x)^{\mathsf T}
+       \quad\text{if $\mathcal A$ consists of lines and $r=2$}.
+\]
+For $q\ge5$, Lemma~\ref{lem:curve} applied to~\eqref{eq:moore}
+finishes the proof.
+
+\subsection{Three independent directions}\label{sec:three}
+
+Let $q=3$. Every permutation of the three labels is affine.
+Translations of $\mathcal A$-labels fixing the initial
+$\mathcal B$-vertex and scalings of these labels realize all
+of them, without changing the increments $a$. After composition
+we can therefore write~\eqref{eq:local} as
+\[
+                T_x(1)\longmapsto T_x(\varepsilon_x),
+                           \qquad \varepsilon_x\in\{1,-1\}.
+\]
+Do these three signs have to agree? They do as soon as we see the
+upper right coefficient in degree three. Indeed
+\[
+           [[N_x,N_y],N_x]=-2(x-y)^2N_x
+\]
+with matrix brackets. For $y\ne x$ this is independent of $y$
+and has nonzero upper-right entry. Thus the two group commutators
+$[[T_x(1),T_y(1)],T_x(1)]$ with $y\ne x$ agree modulo
+$\gamma_4(H)$. Applying the automorphism multiplies their
+degree-three terms by $\varepsilon_x^2\varepsilon_y$. Hence
+the other two signs agree, for each $x$.
+
+By the truncation table in Section~\ref{sec:one}, the upper
+right entry in degree three survives already at $r=3$ when
+$\mathcal A$ consists of lines. At $r=2$ the three first-coefficient columns $(1,x)^{\mathsf T}$
+sum to zero. Their images do too, so the three signs have sum
+zero in $\FF_3$ and are all equal. Thus under the one-partition
+assumption $\mathcal A$ must consist of points. In that case
+degree three is visible for $r\ge4$, leaving $r=2,3$.
+
+We finish by showing directly that all signed permutations
+occur in these two cases. Take $\mathcal A$ to be points, so
+$H$ is the principal congruence group modulo $t^r$ acting on
+lines. For $r=2$ it is elementary abelian on the three generators
+$T_x(1)$. For $r=3$ it has class two and exponent three. Indeed
+$(I+tM)^3=I$ modulo $t^3$ for every polynomial matrix $M$ in
+characteristic three. The three pairwise commutators give a basis
+in degree two, since the bracket
+$\bigwedge^2\slie(\FF_3)\to\slie(\FF_3)$ is surjective between
+spaces of dimension three. The class-two and exponent-three
+relations allow every word to be collected as an ordered product
+of three generator powers and three commutator powers. There are
+$3^6$ such products and $|H|=3^6$, so there are no further
+relations. Every signed permutation of the generators extends
+to an automorphism.
+
+These automorphisms preserve the sets $hT_x(F)$ as a family and
+therefore act on the incidence graph. A nonconstant choice of
+signs fails to preserve equality of line labels, since the
+three vertices $T_x(1)$ all have label one. Thus the one-partition
+case really occurs. Proposition~\ref{prop:normal} and~\eqref{eq:local} now give exactly $H\rtimes(C_2^3\rtimes S_3)$.
+The orders are $3^3\cdot48$ and $3^6\cdot48$.
+\section{The remaining even fields}\label{sec:even}
+
+We now assume $q=2^e\ge4$ and $r\ge3$. The matrices $N_x$
+still span the traceless matrices, but their brackets span only
+the scalar matrices. In the abelianization we must therefore
+keep some information from the second coefficient as well.
+In fields of order at least eight this turns the conic of
+Section~\ref{sec:odd} into a curve of degree four.
+
+\subsection{Two layers of commutators}
+
+For $h\in\widehat H$ write
+\[
+             h= I+t\begin{pmatrix}A&B\\C&A\end{pmatrix}
+                         + t^2 M_2+\cdots
+\]
+and let $\operatorname{off}(M)$ denote the pair of off-diagonal
+entries, upper first. If $a_x$ is the sum of the parameters of
+the factors of direction $x$ in a product for $h$, then
+\begin{equation}\label{eq:second}
+ \begin{aligned}
+        (B,A,C)&=\sum_x a_x(1,x,x^2),\\
+        \operatorname{off}(M_2)&=(AB,AC)+\sum_x a_x^2(x,x^3).
+ \end{aligned}
+\end{equation}
+Indeed $\operatorname{off}(N_xN_y)=(x+y,xy(x+y))$, and the
+terms with equal directions cancel in the displayed expression.
+The first three quantities and the two square roots of the
+corrected second coefficients are additive.
+
+\begin{lemma}\label{lem:derived}
+Let $D=[\widehat H,\widehat H]$. It consists of all principal
+congruence matrices trivial modulo $t^2$ with scalar coefficient
+in degree two. The subgroup $[D,\widehat H]$ consists of those
+trivial modulo $t^4$ with scalar coefficient in degree four.
+In each description ignore degrees beyond $r$.
+\end{lemma}
+\begin{proof}
+Through degree three, direct multiplication gives
+\begin{equation}\label{eq:early}
+ [T_x(a),T_y(b)]
+   =I+d t^2I+d t^3(aN_x+bN_y)\pmod {t^4},
+                       \qquad d=ab(x+y)^2 .
+\end{equation}
+In particular every scalar occurs in degree two. For a fixed
+$d\ne0$ set $a=b=\sqrt d/(x+y)$. The degree-three off-diagonal
+pair is $(0,d\sqrt d\,(x+y))$. Comparing two such commutators
+with the same $d$ gives the entire second direction with degree
+two zero. For distinct fixed nonzero $a,b$, varying $x+y\ne0$
+makes the first coordinate $d(a+b)$ run through $F^\times$.
+Cancel degree two using an equal-parameter commutator and
+remove the unwanted second coordinate as above.
+
+To get the scalar in degree three and to continue, take
+$h=I+t^j M+\cdots$ with $j\ge2$ and
+$\operatorname{off}(M)=(\beta,\gamma)$. For $w=[h,T_x(a)]$ one has
+\begin{equation}\label{eq:late}
+ \begin{aligned}
+  w&=I+t^{j+1}\eta I\pmod {t^{j+2}},\qquad \eta=a(\gamma+x^2\beta),\\
+  \operatorname{off}([t^{j+2}]w)&=a\eta(1,x^2).
+ \end{aligned}
+\end{equation}
+Indeed through degree $j+1$ the difference
+$hN_xh^{-1}-N_x$ is the matrix bracket $[h-I,N_x]$, since
+$2j>j+1$. The two relevant coefficients of $h-I$ are traceless
+by the determinant condition. Both brackets are scalar, and
+multiplication by the final $I+atN_x$ gives the second formula.
+
+For $j=2$ we can choose $(\beta,\gamma)=(0,\gamma)$ with $\gamma$ arbitrary
+while making the first layer zero. By~\eqref{eq:second}, after
+putting $s=\sqrt x$ the five linear forms have weights
+$1,s^2,s^4,s,s^3$. For $q\ge8$ they are independent by the
+polynomial root bound. For $q=4$ we have $s^4=s$ and the other
+four distinct powers are independent. In either case the last
+form is free. Thus $\eta$ in~\eqref{eq:late} is arbitrary for
+every $x$ and $a\ne0$.
+
+This supplies the scalar in degree three, completing that layer
+of $D$. Keeping $\eta\ne0$ fixed and comparing two values of $a$
+also gives every multiple of $(1,x^2)$ at degree four, with
+all lower terms zero. Two choices of $x$ suffice. Repeating~\eqref{eq:late} with $j=3,4,\ldots$ supplies at each step the
+scalar at $j+1$ and the off-diagonal pair at $j+2$ with lower
+terms zero. The pair at $j+1$ is already available. Cancelling
+successive terms proves the assertion for $D$. Starting this
+last induction with $j=3$ and $h\in D$ gives the asserted
+subgroup of $[D,\widehat H]$. Conversely the leading scalar
+of an element of $D$ commutes with every matrix. Its degree-three
+coefficient is traceless, so the first possible commutator
+coefficient is scalar in degree four. This gives equality.
+\end{proof}
+
+\subsection{At least eight elements}
+
+For $q\ge8$, Lemma~\ref{lem:derived} and~\eqref{eq:second}
+identify $\widehat H/D$ with $F^5$, in which $T_x(a)$ maps
+to $a v(s)$ with
+\[
+      s=\sqrt x,\qquad v(s)=(1,s,s^2,s^3,s^4)^{\mathsf T}.
+\]
+Every five distinct directions span. In particular we may
+delete any one direction and still generate the abelianization.
+The remaining generators then generate $\widehat H$ itself.
+Indeed a proper subgroup of a finite $2$-group lies in a maximal
+subgroup of index two, which contains the commutator subgroup. This completes the proof
+of Lemma~\ref{lem:delete}. The same count shows that
+$\widehat H$ is the full principal congruence group. The first layer and
+both off-diagonal entries in the next layer can be prescribed,
+and the lemma gives the rest.
+
+In $H$ the same abelianization survives except when $\mathcal A$
+consists of lines and $r=3$. In this case the lower entry of
+degree two disappears. We can change it freely before projection
+by a pure lower transvection of degree two in $\widehat H$.
+Thus the abelianization in this case has exactly the four
+coordinates
+\[
+                    v(s)=(1,s,s^2,s^4)^{\mathsf T}.
+\]
+For the five coordinates apply~\eqref{eq:moore} and
+Lemma~\ref{lem:curve}, with $s\mapsto\sqrt{\sigma(s^2)}$
+as the permutation. It follows that $g_x$ is independent of
+$x$.
+
+For the four coordinates, any three distinct columns are
+independent. Four distinct columns are dependent precisely when
+their arguments sum to zero. Indeed the determinant is the
+Vandermonde product times the sum of the arguments, as follows
+by factoring out the Vandermonde and comparing the leading
+term. When the sum is zero the columns themselves sum to zero,
+so the only dependence up to scaling has all coefficients equal.
+Apply~\eqref{eq:moore} to such a quadruple, again with $s$ as
+parameter. On the image columns the four coefficients must
+all be equal, including the possibility that all vanish. Every
+two arguments occur in such a quadruple. Each coefficient
+function is therefore constant, as required.
+
+\subsection{Four elements}\label{sec:four}
+
+Assume $q=4$ and $r\ge3$ throughout this subsection.
+The four directions are independent in the abelianization
+of $\widehat H$. The projection to $H$ can lose one of these
+coordinates when $\mathcal A$ consists of lines and $r=3$.
+We use commutators to handle both projections at once. Every permutation
+of $\FF_4$ is affine semilinear, since there are $4\cdot3\cdot2$
+such maps. Translations and scalings of the $\mathcal A$-labels
+and a common field automorphism realize them while fixing the
+initial $\mathcal B$-vertex. Thus we may arrange $\sigma=\id$
+in~\eqref{eq:local}. Each $g_x$ is now $a\mapsto c_x a$ or
+$a\mapsto c_xa^2$.
+
+\begin{lemma}\label{lem:scales}
+Assume $q=4$ and $r\ge3$. For the local maps in~\eqref{eq:local}, if $\sigma=\id$ and $g_x(a)=c_x a$
+with $c_x\in F^\times$ for all $x$, then the $c_x$ are equal.
+\end{lemma}
+\begin{proof}
+The scalar coefficient in degree two survives on the image
+of $D$ in $H$ in both projections. Compose the projection
+$D\to [H,H]$ with the given automorphism and then take this
+scalar. This additive functional on $D$ vanishes on
+$[D,\widehat H]$ because the automorphism preserves
+$[[H,H],H]$ and that subgroup has zero coefficient in degree
+two. By Lemma~\ref{lem:derived} the quotient $D/[D,\widehat H]$
+embeds in the space of the scalar in degree two, the traceless
+term in degree three and the off-diagonal pair in degree four,
+omitting degrees above $r$. These coordinates add since all cross terms
+in degree four are scalar.
+
+On $[T_x(a),T_y(b)]$ the functional has value
+$c_x c_y ab(x+y)^2$. The coefficients through degree three
+are given in~\eqref{eq:early}. The degree-four off-diagonal
+pair is
+\[
+                         a^2b^2(x+y)^3(1,xy),
+\]
+by expanding $(T_x(a)T_y(b))^2$. Extend the functional
+$\FF_2$-linearly to the ambient space. Each coordinate
+contributes a linear and a squared term over $\FF_4$. Compare
+coefficients of $ab$ using $a^4=a$ and $b^4=b$. The degree-three
+terms and their squares contain only $a^2b$ and $ab^2$.
+We obtain constants $\alpha,\beta,\gamma$ such that
+\begin{equation}\label{eq:four}
+ c_xc_y(x+y)^2
+    =\alpha(x+y)^2+(\beta+\gamma x^2y^2)(x+y)^6 .
+\end{equation}
+
+Set $s=x^2$, $\upsilon=y^2$, $d_s=c_x$. For $s\ne \upsilon$ the last
+sixth power is $1$. Taking $\upsilon=0$ gives
+$d_s d_0=\alpha+\beta/s$ for $s\ne0$. Since these values
+are nonzero, either $\alpha$ or $\beta$ vanishes. If $\beta=0$,
+the three $d_s$ for $s\ne0$ equal a common $c$. For distinct
+nonzero $s,\upsilon$ put $u=s+\upsilon$. Then $s\upsilon=1/u$ and~\eqref{eq:four} gives $c^2u=\alpha u+\gamma/u$ for all
+$u\ne0$. Hence $\gamma=0$ and $c^2=\alpha=c d_0$.
+If $\alpha=0$, write $d_s=c/s$ on $F^\times$. The equation
+becomes $c^2/u=\beta+\gamma/u$ for every $u\ne0$, forcing
+$\beta=0$, a contradiction.
+\end{proof}
+
+For general $g_x$, conjugate a common multiplication by a
+generator $\lambda$ of $F^\times$ by our automorphism. The
+result fixes each direction and multiplies its parameter by
+$\lambda$ or $\lambda^2$ according to the local Frobenius
+choice. Lemma~\ref{lem:scales} forces a common choice, so
+$g_x(a)=c_x a^\theta$ for one $\theta$. To compare $c_x$
+without changing the direction permutation, conjugate instead
+a translation of directions $x\mapsto x+b$, which acts trivially
+on the parameter. Explicitly, if $h$ is our map and $S_b$ is this translation,
+$S_b^{-1}hS_bh^{-1}$ fixes each direction $x$ and scales
+its parameter by $c_{x+b}/c_x$. By the lemma this ratio is constant in $x$.
+Replacing $x$ by $x+b$ inverts the ratio, so it is one in
+$F^\times$. Every $c_x$ is therefore the same.
+
+We have shown that in characteristic two the second partition
+is always recovered. This concludes the proof of
+Theorem~\ref{thm:group}.
+\appendix
+\section{An elementary proof by walks}\label{sec:fans}
+
+This appendix gives a second proof of Theorem~\ref{thm:which}
+for every even field. It needs the edge model in
+Section~\ref{sec:edges} and two explicit commutator identities
+from there. It does not use the results on permutation groups.
+Lazebnik and Viglione~\cite[proof of Theorem~1]{LV} distinguish
+the sides in dimension three by counting paths of length four
+with common endpoints. We begin with their case and their
+even-field interchange. In higher dimensions we use longer
+walks and, when the endpoint test alone is insufficient, the
+second step of each walk.
+
+For $k=4r-5$ consider all the nonbacktracking walks of length
+$2r$ from $v$ to a fixed vertex $z$. They form a \emph{fan}
+from $v$ if they use every neighbour of $v$ as first vertex
+after $v$ and every neighbour of $z$ as penultimate vertex.
+We call these walks the rays.
+This definition is preserved by every graph isomorphism. We
+need no assumption on the girth.
+
+\subsection{A warm-up in dimension three}
+
+Take $r=2$. From the zero point the words
+$U(s)V(1)U(1)V(-1)$, $s\in F$, end at the common point
+$(0,-1,-1)$. Their first and last line labels are $s$ and
+$s+1$, giving a fan. What would a fan from the zero line look
+like? For a ray $V(s)U(b)V(c)U(d)$ write $m=s+c$ and let the
+terminal line be $[B,Y,Z]$, with square brackets denoting
+line coordinates in this subsection. Here $b,c,d$ are nonzero.
+By~\eqref{eq:inc},
+\[
+       B=b+d,\qquad Y=sB+cd,\qquad Z=mY-sbc.
+\]
+Hence $m\ne s$, $mB-Y=bc\ne0$ and $s(mB-Y)=mY-Z$.
+Since every $m$ occurs, $B=0$ and $Y\ne0$. In odd characteristic
+the ray starting at $s=Z/(2Y)$ would have $m=s$, a contradiction.
+In characteristic two there is an explicit interchange
+\[
+ (x,u,v)\longmapsto[x^2,v+xu,u^2],\qquad
+ [y,h,w]\longmapsto(y,w,yw+h^2).
+\]
+It preserves incidence by substitution and its square is
+coordinatewise squaring. Together with the odd-characteristic
+obstruction, this proves the dimension-three interchange
+criterion of~\cite{LV}.
+
+\subsection{Constructing fans from points}
+
+Let $q\ge4$ be even. Use $t=X^2$ and switch to the unscaled
+form of a matrix by dividing its upper-right entry by $X$ and
+multiplying the lower left by $X$. Write these unscaled shears as
+\[
+        \widetilde U(a)=\begin{pmatrix}1&a\\0&1\end{pmatrix},\qquad
+        \widetilde V(b)=\begin{pmatrix}1&0\\bt&1\end{pmatrix}.
+\]
+Starting at the zero point we use the word
+\begin{equation}\label{eq:ray}
+      W=\widetilde U(s)\widetilde V(b_1)\widetilde U(c_1)\cdots \widetilde U(c_{r-1})\widetilde V(b_r)
+        =\begin{pmatrix}A&B\\tK&D\end{pmatrix}
+\end{equation}
+with all parameters except possibly $s$ nonzero. At the zero
+line we first interchange the axes in the scaled model and
+then use the same notation. The first and last neighbour labels
+are $s$ and $m=B(0)$. To compare endpoints we multiply on the
+right by $\widetilde U(m)$, which resets the opposite label to zero.
+Lemma~\ref{lem:edges} now says to compare $A,B,K,D$ modulo
+$t^r$ in the normalized matrices, with just one exception.
+For a point start we ignore $[t^{r-1}]B$, and for a line start
+we ignore $[t^{r-1}]K$.
+
+\begin{lemma}\label{lem:fold}
+Let $F$ be a finite field of even order $q\ge4$. For every
+$r\ge2$ there are two alternating products $M_0,M_1$, indexed
+by $i\in\{0,1\}$,
+of length $2r-1$ starting and ending with $\widetilde V$, with all
+parameters nonzero, of the form
+\[
+    M_i=\begin{pmatrix}A_i&B_i\\t^r&D_i\end{pmatrix},
+      \qquad D_1=D_0+t^{r-1},\qquad A_i=D_i+\epsilon t^{r-1},
+\]
+where $\epsilon\in\{0,1\}\subseteq F$ is zero for even $r$
+and one for odd $r$. In both products $D_i(0)=1$. For even $r\ge4$ we
+may require $B_i(0)=1$.
+\end{lemma}
+\begin{proof}
+Choose $z\notin\{0,1\}$. For $r=2$ take
+$\widetilde V(1/w)\widetilde U(w^2)\widetilde V(1/w)$ with $w=z+i$, viewing $i$ in $F$. Its diagonals are $1+wt$.
+Thus $D_i(0)=1$ in the base case. The following two operations
+preserve this equality and suffice to construct all pairs.
+
+To pass from $r$ to $2r$ take $M'_i=M_i^{-1}\widetilde U(1)M_i$.
+The lower entry is $t^{2r}$, both diagonals are $1+t^rD_i$
+and the upper entry is $D_i^2$. The new length is $4r-1$.
+
+To pass from $r$ to $2r-1$ choose $j$ with
+$D_j=A_i+t^{r-1}$. Thus $A_j=D_i+t^{r-1}$. Form $M'_i=M_jM_i$.
+Its lower entry is $t^r(A_i+D_j)=t^{2r-1}$, and the determinant
+identities of the two factors give
+\[
+             D'_i=1+t^{r-1}D_i,\qquad A'_i=1+t^{r-1}A_j.
+\]
+These are the required diagonal relations. The two middle $\widetilde V$
+factors merge, giving length $4r-3$. Their merged parameter
+cannot vanish. In an alternating word of length $2h-1$ starting
+and ending with $\widetilde V$, the coefficient of $t^h$ in the lower
+entry is the product of all letters, here one. The two operations
+reach every integer $r\ge2$.
+\end{proof}
+
+Use one $M_i$ as the tail after $\widetilde U(s)$ in~\eqref{eq:ray}.
+Writing $d=B_i(0)$ gives $m=s+d$. Varying $s$ and normalizing
+the last label amounts to replacing $M_i$ by $\widetilde U(s)M_i\widetilde U(s)$
+and then multiplying by $\widetilde U(d)$. The diagonals change by $st^r$
+and the upper entry by $s(A_i+D_i)+s^2t^r$. These changes
+are invisible at a point start. Thus there is always a fan
+from the zero point. For even $r\ge4$ the first parameter $b_1$ may be prescribed
+as any nonzero field element. Alternatively the shift
+$d=B_i(0)$ may be prescribed as any nonzero field element. Indeed diagonal
+conjugation scales all $\widetilde V$ parameters by one scalar and all
+$\widetilde U$ parameters by its reciprocal, and initially $d=1$.
+
+\subsection{What a fan from a line remembers}
+
+\begin{lemma}\label{lem:linefan}
+Let $r\ge3$. A fan from the zero line can exist only if $r$
+is even. In any such fan the first change $b_1$ after $s$
+and the sum $s+m$ are each constant across all rays.
+\end{lemma}
+\begin{proof}
+We keep the full polynomials of~\eqref{eq:ray} until the end
+of the calculation. The degrees of $B,K,D$ are at most $r-1$.
+For $K,D$ they are exactly $r-1$. Write $u=[t^{r-1}]K\ne0$.
+Taking the highest terms in the alternating product gives
+\[
+          [t^r]A=su,\qquad [t^{r-1}]B=s[t^{r-1}]D .
+\]
+Here $u$ is the product of all parameters after $s$.
+
+The visible entries after normalization at the common endpoint
+give fixed polynomials $A_0,B_0,D_0$ of degree at most $r-1$
+and $K_0$ of degree at most $r-2$. We first truncate the
+normalized matrix and then solve back for the original entries,
+using their degree bounds. For each ray this gives the exact
+equalities
+\begin{equation}\label{eq:common}
+ \begin{aligned}
+   A&=A_0+su t^r,& B&=B_0+mA_0,\\
+   K&=K_0+u t^{r-1},& D&=D_0+mtK_0 .
+ \end{aligned}
+\end{equation}
+In particular $A_0(0)=D_0(0)=1$. The leading coefficient of
+$D$ is affine in $m$ and never vanishes, so
+$[t^{r-2}]K_0=0$ and $d=[t^{r-1}]D_0\ne0$. With
+$a=[t^{r-1}]A_0$ and $b=[t^{r-1}]B_0$ we obtain
+\begin{equation}\label{eq:aff}
+                         sd=b+ma .
+\end{equation}
+Thus $a\ne0$ because every $s$ occurs. Removing the final
+$\widetilde V(b_r)$ makes the lower entry $t(K+b_rD)$, where the
+parenthesis has degree exactly $r-2$ by the same product rule.
+Since $[t^{r-2}]K=0$, the coefficient $[t^{r-2}]D$ cannot
+vanish for any $m$. Its affine dependence on $m$ now gives
+$[t^{r-3}]K_0=0$ as well. Thus $\deg K_0\le r-4$.
+
+Insert~\eqref{eq:common} into $AD+tBK=1$. The result is
+\begin{equation}\label{eq:rigidity}
+ \frac{A_0D_0+tB_0 K_0-1}{t^r}
+        = u\big(B_0+mA_0+sD_0+sm tK_0\big).
+\end{equation}
+For $r=3$ the bound on $K_0$ means $K_0=0$, with
+$\deg0=-\infty$. The left side has degree $r-2$ and leading coefficient $ad$.
+At degree $r-2$ the parenthesis on the right is affine in
+$m$, by~\eqref{eq:aff} and the degree bound on $K_0$.
+It never vanishes, so it is constant. Hence $u$ is constant.
+Substitute $s=(b+ma)/d$ into~\eqref{eq:rigidity}. The
+coefficient of $m^2$ must vanish since the identity holds at
+more than two values of $m$. It is $u(a/d)t K_0$, so $K_0=0$.
+The linear coefficient then gives $A_0=(a/d)D_0$. Taking
+constant terms yields $A_0=D_0$ and $a=d$.
+The common visible endpoint therefore has zero lower entry
+and equal diagonal entries.
+
+Equation~\eqref{eq:aff} now makes $s+m$ constant. The top
+coefficient $a$ of $A_0$ is the product of the parameters
+after $b_1$. Indeed removing $\widetilde U(s)$ leaves the top row of the
+tail and changes $A$ only by $su t^r$, since $K_0=0$.
+Therefore $b_1=u/a$ is constant as well.
+
+Finally $D=D_0$ and $D^2\equiv1\pmod {t^r}$ by the determinant.
+If $r=2h+1$, then $D\equiv1\pmod {t^{h+1}}$. Restore the
+scaled variable $X$. The bottom row of the tail is now
+$(0,1)$ modulo $X^{2h+2}$, since its lower entry is
+$uX^{2r-1}$. Split the tail as $PQ$ of lengths $2h+1$ and
+$2h$. The bottom rows of $P$ and $Q^{-1}$ must agree modulo
+$X^{2h+2}$. But the former has degree exactly $2h+1$, because
+its first factor is a lower shear and all parameters are nonzero, whereas
+the latter has degree at most $2h$. This is impossible.
+\end{proof}
+
+\subsection{How the second steps recover the labels}
+
+If $r$ is odd, Lemmas~\ref{lem:fold} and~\ref{lem:linefan}
+already distinguish points from lines. Suppose $r$ is even,
+$r\ge4$, and an interchange fixes the initial edge as a set.
+At each vertex $w$ it induces a permutation $f_w$ of the labels
+of the neighbours. For a point $v$ with label $x$, all $f_w$
+for $w$ adjacent to $v$ agree at $x$. They also agree at every
+$y\ne x$. To see this, translate to the initial edge and use
+a point fan with $b_1=y-x$, then translate back. Along all
+its rays the second vertices after $v$ have label $y$. The
+image is a line fan, so all those vertices again have a common
+label by Lemma~\ref{lem:linefan}. Translations add a constant
+on each side and hence preserve the equalities used here.
+
+Applying the argument to the inverse interchange gives the
+same assertion with the sides reversed, since equality of
+the inverse permutations at the image vertices implies equality
+of the original permutations. Connectedness of the fixed
+component now gives a single permutation for each type
+of label. Both fix zero. If $f$ acts on line labels, use
+point fans with prescribed $m=s+d$ for each $d\ne0$.
+Lemma~\ref{lem:linefan} says that $f(s+d)+f(s)$ is independent
+of $s$. Setting $s=0$ proves additivity. The inverse
+interchange gives additivity for the other permutation too.
+
+For completeness we give the final contradiction using only
+injectivity and the resulting rule for changes. We now return
+to the scaled shears $U,V$ of Section~\ref{sec:edges}. Fix distinct $b,c\ne0$ in~\eqref{eq:g5}
+and vary $a\ne0$. Starting from $g_5$ commute with the
+opposite shear repeatedly as in~\eqref{eq:pair}, using
+parameter one until the last step, which uses $x$. Since
+$N=2r$ is a multiple of four, the last distinguished entry
+is upper right. With $d=a^2bc(b+c)$ the resulting word is
+\[
+        I+xdX^{N-2}I+x^2dX^{N-1}E_{12}\pmod{X^N}.
+\]
+For $N=8$ the first commutation is already the last one.
+Take two different nonzero $a$ and set $x=1/a^2$ for each.
+These words agree on the edge because $xd$ is fixed and
+the top upper entry is invisible.
+
+After interchange the same calculation holds with directions
+reversed and parameters sent through the two permutations.
+All intermediate distinguished coefficients remain nonzero.
+Writing the final parameter as $x'$ and the previous coefficient
+as $d'$, both $x'd'$ and $(x')^2d'$ are now visible. Their
+ratio determines $x'$. The two different $x$ must therefore
+have the same image, a contradiction.
+
+This proves the negative direction for all even fields of
+order at least four. No zero-edge flip exists in these dimensions. The interchanges of Section~\ref{sec:edges},
+the dimension-three formula and the binary cycles cover the
+positive direction. Over an even field, a zero-edge flip exists
+exactly when $q=2$, $k=3$ or $k\not\equiv3\pmod4$.
+\section{Scope of the formal proof and finite checks}\label{sec:scope}
+
+The Lean~4.34.1 supplement starts with two copies of the functions
+from $\operatorname{Fin} k=\{0,\ldots,k-1\}$ to $F$, with
+index $i-1$ representing coordinate $i$ in the incidence equations~\eqref{eq:inc}. It proves the following statements of
+Theorem~\ref{thm:which}. Declaration names are in the namespace
+\texttt{Fan}.
+\begin{itemize}
+\item \texttt{even\_transitive\_iff} and \texttt{even\_component\_iff}
+give the exact criterion over every finite field of even order for
+the whole graph and for each component, respectively.
+\item \texttt{graph\_semisymmetric} and
+\texttt{component\_semisymmetric} give regularity, transitivity
+on unordered edges and failure of vertex transitivity when
+$q\ge4$ is even and $k=4r-5$ with $r\ge3$.
+\item \texttt{flip\_three\_iff} covers $k=3$ in either
+characteristic, and \texttt{symmetric\_precision} gives an
+interchange for $k\not\equiv3\pmod4$. Here a flip interchanges
+the two endpoints of the zero edge. The equivalences
+\texttt{vertex\_iff\_flip} and \texttt{component\_iff\_flip}
+relate this normalization to vertex transitivity.
+\end{itemize}
+The proof over even fields follows Appendix~\ref{sec:fans}.
+It assumes neither the classification of finite simple groups
+nor the girth bound. The group structures and orders in
+Theorem~\ref{thm:group} and the negative direction of
+Theorem~\ref{thm:which} for odd fields in dimensions $7,11,\ldots$
+are proved on paper.
+
+As a separate check, we constructed components directly from~\eqref{eq:inc} and computed automorphism orders with and without
+a two-colouring distinguishing the parts. We used
+\textsc{bliss}~\cite{JK} in $39$ cases and repeated the $34$
+cases with at most $8\,192$ vertices using
+\textsc{nauty}~\cite{MP}. Both computations agree with the
+formulas in every case tested. These finite cross-checks are not
+inputs to any proof. The table shows
+the five exceptions in Theorem~\ref{thm:group} and the first
+even-field example distinguished by the walks in
+Appendix~\ref{sec:fans}. Compare the computations already in~\cite[Table~7.1]{E} and~\cite[Table~2]{G}.
+\[
+\begin{array}{crrr}
+ (k,q)& \lvert V(CD(k,q))\rvert & \lvert\G\rvert &\lvert\Aut CD(k,q)\rvert \\ \hline
+ (3,4)&128&9\,216&18\,432\\
+ (4,4)&128&9\,216&18\,432\\
+ (4,8)&8\,192&924\,844\,032&1\,849\,688\,064\\
+ (3,3)&54&1\,296&1\,296\\
+ (7,3)&1\,458&34\,992&34\,992\\ \hline
+ (7,4)&2\,048&73\,728&73\,728
+\end{array}
+\]
+The supplement includes the case list, the computations, the
+formal statements and instructions for checking the proofs. Its
+provisional source repository is
+\url{https://github.com/king-tero/lazebnik-ustimenko-automorphisms}.
+
+\paragraph{Disclosure.}
+The author used AI in the research, Lean formalization, verification and writing of this work.
+
+\clearpage
+\begingroup
+\small\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{CRV} P.~Cara, S.~Rottey and G.~Van de Voorde,
+\doi{10.1007/s10801-013-0475-4}{A construction for infinite families
+of semisymmetric graphs revealing their full automorphism group},
+\emph{J. Algebraic Combin.} \textbf{39} (2014), 967--988.
+\arx{1301.1794}.
+\printdoi{10.1007/s10801-013-0475-4}.
+
+\bibitem{CCT} X.~Cheng, W.~Chen and Y.~Tang,
+\doi{10.1016/j.disc.2014.07.004}{On the girth of the bipartite
+graph $D(k,q)$}, \emph{Discrete Math.} \textbf{335} (2014), 25--34.
+\printdoi{10.1016/j.disc.2014.07.004}.
+
+\bibitem{E} G.~Erskine,
+\doi{10.21954/ou.ro.0000c120}{\emph{Diameter, girth and other properties
+of highly symmetric graphs}}, Ph.D. thesis, The Open University,
+2017. \url{https://oro.open.ac.uk/49440/1/Thesis_GrahameErskine.pdf}.
+\printdoi{10.21954/ou.ro.0000c120}.
+
+\bibitem{GLP} M.~Giudici, C.~H.~Li and C.~E.~Praeger,
+\doi{10.1090/S0002-9947-03-03361-0}{Analysing finite locally
+$s$-arc transitive graphs}, \emph{Trans. Amer. Math. Soc.}
+\textbf{356} (2004), 291--317.
+\printdoi{10.1090/S0002-9947-03-03361-0}.
+
+\bibitem{G} P.~Graham,
+\href{https://hexagonmath.org/2612.01430v1}{Erskine's order
+conjecture for the automorphism group of $CD(k,q)$ holds for odd
+prime powers $q>3$}, Hexagon 2612.01430v1, posted
+12 December 2026; manuscript dated 11 December 2026.
+\url{https://hexagonmath.org/2612.01430v1}.
+
+\bibitem{Gu} R.~M.~Guralnick,
+\doi{10.1016/0021-8693(83)90190-4}{Subgroups of prime power index
+in a simple group}, \emph{J. Algebra} \textbf{81} (1983), 304--311.
+\printdoi{10.1016/0021-8693(83)90190-4}.
+
+\bibitem{H} T.~B.~Hughes,
+\href{https://mathdiscoveries.org/static/papers/lazebnik-ustimenko/2026-12-07-v6/lazebnik-ustimenko-2026-12-07-v6-paper.pdf}
+{Cycles and exact girths in Lazebnik--Ustimenko graphs},
+preprint, version 6, 7 December 2026.
+\url{https://mathdiscoveries.org/static/papers/lazebnik-ustimenko/2026-12-07-v6/lazebnik-ustimenko-2026-12-07-v6-paper.pdf}.
+See also Hexagon 2612.05544v1, posted 21 December 2026,
+\url{https://hexagonmath.org/2612.05544v1}.
+
+\bibitem{JK} T.~Junttila and P.~Kaski,
+\doi{10.1137/1.9781611972870.13}{Engineering an efficient canonical
+labeling tool for large and sparse graphs},
+\emph{Proc. ALENEX 2007}, SIAM, 135--149.
+\printdoi{10.1137/1.9781611972870.13}.
+
+\bibitem{LU} F.~Lazebnik and V.~A.~Ustimenko,
+\doi{10.1016/0166-218X(94)00058-L}{Explicit construction of graphs with
+an arbitrary large girth and of large size},
+\emph{Discrete Appl. Math.} \textbf{60} (1995), 275--284.
+\url{https://bpb-us-w2.wpmucdn.com/sites.udel.edu/dist/3/7714/files/2022/02/Fv22new.pdf#page=7}.
+\printdoi{10.1016/0166-218X(94)00058-L}.
+
+\bibitem{LUW} F.~Lazebnik, V.~A.~Ustimenko and A.~J.~Woldar,
+\doi{10.1090/S0273-0979-1995-00569-0}{A new series of dense graphs of high girth},
+\emph{Bull. Amer. Math. Soc.} \textbf{32} (1995), 73--79.
+\arx{math/9501231}.
+\printdoi{10.1090/S0273-0979-1995-00569-0}.
+
+\bibitem{LUWC} F.~Lazebnik, V.~A.~Ustimenko and A.~J.~Woldar,
+\doi{10.1016/S0012-365X(96)83019-6}{A characterization of the components
+of the graphs $D(k,q)$}, \emph{Discrete Math.} \textbf{157} (1996),
+271--283.
+\printdoi{10.1016/S0012-365X(96)83019-6}.
+
+\bibitem{LV} F.~Lazebnik and R.~Viglione,
+\doi{10.1002/jgt.10064}{An infinite series of regular edge- but not
+vertex-transitive graphs}, \emph{J. Graph Theory} \textbf{41} (2002), 249--258.
+\url{https://bpb-us-w2.wpmucdn.com/sites.udel.edu/dist/3/7714/files/2022/02/rayfelJGTfinal.pdf#page=2}.
+\printdoi{10.1002/jgt.10064}.
+
+\bibitem{LVC} F.~Lazebnik and R.~Viglione,
+\doi{10.1016/j.disc.2003.08.003}{On the connectivity of certain graphs
+of high girth}, \emph{Discrete Math.} \textbf{277} (2004), 309--319.
+\printdoi{10.1016/j.disc.2003.08.003}.
+
+\bibitem{LW} F.~Lazebnik and Y.~Wang,
+\doi{10.37236/14054}{Some families of graphs, hypergraphs and digraphs
+defined by triangular systems of polynomial equations},
+\emph{Electron. J. Combin.} (2026), Dynamic Survey 28.
+\url{https://www.combinatorics.org/ojs/index.php/eljc/article/download/ds28/pdf/#page=40}.
+\printdoi{10.37236/14054}.
+
+\bibitem{MP} B.~D.~McKay and A.~Piperno,
+\doi{10.1016/j.jsc.2013.09.003}{Practical graph isomorphism, II},
+\emph{J. Symbolic Comput.} \textbf{60} (2014), 94--112.
+\printdoi{10.1016/j.jsc.2013.09.003}.
+
+\bibitem{U} V.~A.~Ustimenko,
+\doi{10.1007/s10958-007-0453-2}{On linguistic dynamical systems,
+families of graphs of large girth, and cryptography},
+\emph{J. Math. Sci. (N.Y.)} \textbf{140} (2007), 461--471.
+Original edition, \url{https://www.mathnet.ru/eng/znsl344},
+\emph{Zap. Nauchn. Sem. POMI} \textbf{326} (2005), 214--234.
+\printdoi{10.1007/s10958-007-0453-2}.
+
+\bibitem{V} R.~Viglione,
+\emph{Properties of some algebraically defined graphs}, Ph.D. thesis,
+University of Delaware, 2002.
+
+\end{thebibliography}
+\endgroup
+\end{document}

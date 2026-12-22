@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using its results or formal proofs."
+type: software
+title: "Automorphisms of the Lazebnik–Ustimenko graphs"
+authors:
+  - family-names: "Quintero"
+    given-names: "Bernardo"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0001-4667-150X"
+license: Apache-2.0
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Quintero"
+      given-names: "Bernardo"
+      orcid: "https://orcid.org/0009-0001-4667-150X"
+  title: "Automorphisms of the Lazebnik–Ustimenko graphs"
+  year: 2026
+  month: 12

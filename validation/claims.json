@@ -1,0 +1,523 @@
+[
+  {
+    "key": "even_transitive_iff",
+    "declaration": "Fan.even_transitive_iff",
+    "statement": "The graph D(k,q) is vertex-transitive if and only if q = 2, k = 3 or k is not congruent to 3 modulo 4.",
+    "quote": "The same criterion holds for $D(k,q)$.",
+    "dependencies": [
+      "vertex_iff_flip",
+      "even_flip_iff"
+    ],
+    "assumptions": [
+      "F is a finite field of even order q.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "LW",
+      "LU",
+      "E",
+      "LV"
+    ]
+  },
+  {
+    "key": "even_component_iff",
+    "declaration": "Fan.even_component_iff",
+    "statement": "For every component C of D(k,q), C is vertex-transitive if and only if q = 2, k = 3 or k is not congruent to 3 modulo 4.",
+    "quote": "A component $CD(k,q)$ is vertex-transitive precisely when\n\\[\n       q=2 \\qquad\\text{or}\\qquad k\\not\\equiv3\\pmod4\n       \\qquad\\text{or}\\qquad k=3\\ \\text{and $q$ is even}.\n\\]",
+    "dependencies": [
+      "component_iff_flip",
+      "even_flip_iff"
+    ],
+    "assumptions": [
+      "F is a finite field of even order q.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "LW",
+      "LU",
+      "E",
+      "LV"
+    ]
+  },
+  {
+    "key": "graph_semisymmetric",
+    "declaration": "Fan.graph_semisymmetric",
+    "statement": "D(4r−5,q) is q-regular, transitive on unordered edges and not vertex-transitive.",
+    "quote": "In every other case $D(k,q)$ is semisymmetric.",
+    "dependencies": [
+      "edges",
+      "regular",
+      "no_swap"
+    ],
+    "assumptions": [
+      "F is a finite field of even order q.",
+      "q ≥ 4 and r ≥ 3."
+    ],
+    "background": [
+      "LW",
+      "LU"
+    ]
+  },
+  {
+    "key": "component_semisymmetric",
+    "declaration": "Fan.component_semisymmetric",
+    "statement": "Every connected component of D(4r−5,q) is q-regular, transitive on unordered edges and not vertex-transitive.",
+    "quote": "Its components are semisymmetric as well.",
+    "dependencies": [
+      "edges",
+      "regular",
+      "component_iff_flip",
+      "no_flip"
+    ],
+    "assumptions": [
+      "F is a finite field of even order q.",
+      "q ≥ 4 and r ≥ 3."
+    ],
+    "background": [
+      "LW",
+      "LU"
+    ]
+  },
+  {
+    "key": "flip_three_iff",
+    "declaration": "Fan.flip_three_iff",
+    "statement": "In dimension three an automorphism interchanges the endpoints of the zero edge if and only if q is even.",
+    "quote": "Together with the odd-characteristic\nobstruction, this proves the dimension-three interchange\ncriterion of~\\cite{LV}.",
+    "dependencies": [
+      "quadrangle_flip",
+      "odd_three"
+    ],
+    "assumptions": [
+      "F is a finite field of order q."
+    ],
+    "background": [
+      "LV"
+    ]
+  },
+  {
+    "key": "even_flip_iff",
+    "declaration": "Fan.even_flip_iff",
+    "statement": "An automorphism interchanging the endpoints of the zero edge exists exactly when q = 2, k = 3 or k is not congruent to 3 modulo 4.",
+    "quote": "Over an even field, a zero-edge flip exists\nexactly when $q=2$, $k=3$ or $k\\not\\equiv3\\pmod4$.",
+    "dependencies": [
+      "flip_three_iff",
+      "symmetric_precision",
+      "binary_flip",
+      "no_flip"
+    ],
+    "assumptions": [
+      "F is a finite field of even order q.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "LW",
+      "LU",
+      "E",
+      "LV"
+    ]
+  },
+  {
+    "key": "symmetric_precision",
+    "declaration": "Fan.symmetric_precision",
+    "statement": "There is an automorphism interchanging the endpoints of the zero edge in every dimension outside the class 3 modulo 4.",
+    "quote": "If~\\eqref{eq:blind} is absent, conjugation by the permutation matrix\ninterchanging the two axes exchanges $U$ and $V$ and hence\ninterchanges the parts.",
+    "dependencies": [
+      "flag_jet"
+    ],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 2.",
+      "k is not congruent to 3 modulo 4."
+    ],
+    "background": [
+      "E"
+    ]
+  },
+  {
+    "key": "vertex_iff_flip",
+    "declaration": "Fan.vertex_iff_flip",
+    "statement": "Vertex transitivity of the whole graph is equivalent to the existence of an automorphism interchanging the endpoints of the zero edge.",
+    "quote": "Vertex transitivity of $D(k,q)$ is equivalent to a zero-edge flip.",
+    "dependencies": [
+      "move_flag_all"
+    ],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "LW"
+    ]
+  },
+  {
+    "key": "component_iff_flip",
+    "declaration": "Fan.component_iff_flip",
+    "statement": "Vertex transitivity of any specified component is equivalent to a flip on the whole graph.",
+    "quote": "Vertex transitivity of any component is likewise equivalent\nto a zero-edge flip of the whole graph.",
+    "dependencies": [
+      "move_flag_all",
+      "vertex_iff_flip"
+    ],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "LW"
+    ]
+  },
+  {
+    "key": "edges",
+    "declaration": "Fan.edges",
+    "statement": "The automorphism group of D(k,F) is transitive on unordered edges.",
+    "quote": "The graph is edge-transitive.",
+    "dependencies": [
+      "move_flag_all"
+    ],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "LU"
+    ]
+  },
+  {
+    "key": "regular",
+    "declaration": "Fan.regular",
+    "statement": "The cardinal of the neighbour set at every vertex is the cardinal of F, measured by Nat.card.",
+    "quote": "Every vertex has exactly $q$ neighbours.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 1."
+    ],
+    "background": [
+      "LU"
+    ]
+  },
+  {
+    "key": "move_flag_all",
+    "declaration": "Fan.move_flag_all",
+    "statement": "The zero point and line can be carried to the respective endpoints of any given edge by a graph automorphism.",
+    "quote": "Thus an automorphism carries the zero point and zero line to\nthe respective endpoints of any prescribed edge.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "LU"
+    ]
+  },
+  {
+    "key": "flag_jet",
+    "declaration": "Fan.flag_jet",
+    "statement": "Two balanced frames give the same two endpoints if and only if their visible coefficients agree.",
+    "quote": "After the labels and $u_2,l_2$, the coordinates of indices\n$2i-1,2i$ contribute one entry each to the bottom and top rows of\ndegree $i+1$, for $i\\ge2$.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 2.",
+      "Both frames are balanced."
+    ],
+    "background": [
+      "H"
+    ]
+  },
+  {
+    "key": "flag_seen",
+    "declaration": "Fan.flag_seen",
+    "statement": "For k = 4r−5, equality of both endpoints of two balanced frames is exactly equality at the point-oriented precision.",
+    "quote": "For a point start we ignore $[t^{r-1}]B$, and for a line start\nwe ignore $[t^{r-1}]K$.",
+    "dependencies": [
+      "flag_jet"
+    ],
+    "assumptions": [
+      "F is a field.",
+      "r ≥ 3. Both frames are balanced."
+    ],
+    "background": [
+      "H"
+    ]
+  },
+  {
+    "key": "quadrangle_flip",
+    "declaration": "Fan.quadrangle_flip",
+    "statement": "An automorphism interchanging the zero point and zero line exists in dimension three.",
+    "quote": "In characteristic two there is an explicit interchange\n\\[\n (x,u,v)\\longmapsto[x^2,v+xu,u^2],\\qquad\n [y,h,w]\\longmapsto(y,w,yw+h^2).\n\\]\nIt preserves incidence by substitution and its square is\ncoordinatewise squaring.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a finite field of order q.",
+      "The characteristic is two."
+    ],
+    "background": [
+      "LV"
+    ]
+  },
+  {
+    "key": "odd_three",
+    "declaration": "Fan.odd_three",
+    "statement": "In odd order no automorphism of D(3,q) interchanges the zero point and zero line.",
+    "quote": "In odd characteristic\nthe ray starting at $s=Z/(2Y)$ would have $m=s$, a contradiction.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a finite field of order q.",
+      "q is odd."
+    ],
+    "background": [
+      "LV"
+    ]
+  },
+  {
+    "key": "binary_flip",
+    "declaration": "Fan.binary_flip",
+    "statement": "In the binary case a flip exists. The statement does not compute the cycle length.",
+    "quote": "For $q=2$ the component is a cycle.",
+    "dependencies": [
+      "regular"
+    ],
+    "assumptions": [
+      "F is a finite field of order q.",
+      "q = 2.",
+      "k ≥ 2."
+    ],
+    "background": [
+      "CCT",
+      "H"
+    ]
+  },
+  {
+    "key": "no_flip",
+    "declaration": "Fan.no_flip",
+    "statement": "No automorphism interchanges the zero point and zero line.",
+    "quote": "No zero-edge flip exists in these dimensions.",
+    "dependencies": [
+      "point_fan",
+      "no_line_fan",
+      "local_of_flip",
+      "propagate",
+      "change_add",
+      "change_add_both",
+      "no_reversal"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, k = 4r−5 and r ≥ 3."
+    ],
+    "background": [
+      "LW"
+    ]
+  },
+  {
+    "key": "no_swap",
+    "declaration": "Fan.no_swap",
+    "statement": "No automorphism carries any point to any line.",
+    "quote": "In the dimensions\n$4r-5$ with $r\\ge3$, no automorphism can carry a point to a\nline over any field with more than two elements.",
+    "dependencies": [
+      "no_flip",
+      "move_flag_all"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, k = 4r−5 and r ≥ 3."
+    ],
+    "background": [
+      "LW"
+    ]
+  },
+  {
+    "key": "folded_pair",
+    "declaration": "Fan.folded_pair",
+    "statement": "There are two reduced tails of length 2r−1 with lower entry t^r and the stated diagonal relations.",
+    "quote": "Let $F$ be a finite field of even order $q\\ge4$. For every\n$r\\ge2$ there are two alternating products $M_0,M_1$, indexed\nby $i\\in\\{0,1\\}$,\nof length $2r-1$ starting and ending with $\\widetilde V$, with all\nparameters nonzero, of the form\n\\[\n    M_i=\\begin{pmatrix}A_i&B_i\\\\t^r&D_i\\end{pmatrix},\n      \\qquad D_1=D_0+t^{r-1},\\qquad A_i=D_i+\\epsilon t^{r-1},\n\\]\nwhere $\\epsilon\\in\\{0,1\\}\\subseteq F$ is zero for even $r$\nand one for odd $r$. In both products $D_i(0)=1$.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a finite field of even order q.",
+      "q ≥ 4 and r ≥ 2."
+    ],
+    "background": []
+  },
+  {
+    "key": "even_tail",
+    "declaration": "Fan.even_tail",
+    "statement": "For even r at least four the tail can be chosen with lower entry t^r, equal diagonals and upper entry of constant term one.",
+    "quote": "For even $r\\ge4$ we\nmay require $B_i(0)=1$.",
+    "dependencies": [],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, r ≥ 4 is even."
+    ],
+    "background": []
+  },
+  {
+    "key": "point_fan",
+    "declaration": "Fan.point_fan",
+    "statement": "Every neighbour at each end occurs on a nonbacktracking walk of length 2r from the zero point to a common endpoint.",
+    "quote": "Thus there is always a fan\nfrom the zero point.",
+    "dependencies": [
+      "folded_pair"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, k = 4r−5 and r ≥ 3."
+    ],
+    "background": []
+  },
+  {
+    "key": "prescribed_head",
+    "declaration": "Fan.prescribed_head",
+    "statement": "For each nonzero b there is a uniform tail whose first parameter is b.",
+    "quote": "For even $r\\ge4$ the first parameter $b_1$ may be prescribed\nas any nonzero field element.",
+    "dependencies": [
+      "even_tail"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, r ≥ 4 is even.",
+      "b ≠ 0."
+    ],
+    "background": []
+  },
+  {
+    "key": "prescribed_shift",
+    "declaration": "Fan.prescribed_shift",
+    "statement": "Every nonzero shift of the final neighbour label is realized by a uniform tail.",
+    "quote": "Alternatively the shift\n$d=B_i(0)$ may be prescribed as any nonzero field element.",
+    "dependencies": [
+      "even_tail"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, r ≥ 4 is even.",
+      "The prescribed shift is nonzero."
+    ],
+    "background": []
+  },
+  {
+    "key": "force_diagonal",
+    "declaration": "Fan.force_diagonal",
+    "statement": "The normalized frame has zero lower entry and equal diagonal entries.",
+    "quote": "The\ncoefficient of $m^2$ must vanish since the identity holds at\nmore than two values of $m$. It is $u(a/d)t K_0$, so $K_0=0$.\nThe linear coefficient then gives $A_0=(a/d)D_0$. Taking\nconstant terms yields $A_0=D_0$ and $a=d$.",
+    "dependencies": [],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, r ≥ 3.",
+      "The endpoint frame satisfies Box. For each initial and each terminal label there is a witness satisfying Acts."
+    ],
+    "background": []
+  },
+  {
+    "key": "line_rigidity",
+    "declaration": "Fan.line_rigidity",
+    "statement": "The common visible endpoint of a full set of line rays has a cut frame in Box with zero lower entry and equal diagonals.",
+    "quote": "The common visible endpoint therefore has zero lower entry\nand equal diagonal entries.",
+    "dependencies": [
+      "force_diagonal"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, r ≥ 3.",
+      "Each first and each last label is realized by a reduced ray with the prescribed visible endpoint."
+    ],
+    "background": []
+  },
+  {
+    "key": "exclude_symmetric",
+    "declaration": "Fan.exclude_symmetric",
+    "statement": "A reduced ray cannot realize the indicated symmetric endpoint data at odd r.",
+    "quote": "If $r=2h+1$, then $D\\equiv1\\pmod {t^{h+1}}$. Restore the\nscaled variable $X$. The bottom row of the tail is now\n$(0,1)$ modulo $X^{2h+2}$, since its lower entry is\n$uX^{2r-1}$. Split the tail as $PQ$ of lengths $2h+1$ and\n$2h$. The bottom rows of $P$ and $Q^{-1}$ must agree modulo\n$X^{2h+2}$. But the former has degree exactly $2h+1$, because\nits first factor is a lower shear and all parameters are nonzero, whereas\nthe latter has degree at most $2h$. This is impossible.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a field.",
+      "Characteristic two, r ≥ 3 odd. A Good tail satisfying Acts with zero lower entry and equal diagonal data."
+    ],
+    "background": []
+  },
+  {
+    "key": "no_line_fan",
+    "declaration": "Fan.no_line_fan",
+    "statement": "No fan starts at the zero line in the odd-r case.",
+    "quote": "A fan from the zero line can exist only if $r$\nis even.",
+    "dependencies": [
+      "line_rigidity",
+      "exclude_symmetric"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, k = 4r−5 and r ≥ 3 is odd."
+    ],
+    "background": []
+  },
+  {
+    "key": "line_concurrence",
+    "declaration": "Fan.line_concurrence",
+    "statement": "Two rays in a line fan agree in their second vertex labels and in the sum of the initial and final neighbour labels.",
+    "quote": "In any such fan the first change $b_1$ after $s$\nand the sum $s+m$ are each constant across all rays.",
+    "dependencies": [
+      "line_rigidity"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, k = 4r−5 and r ≥ 3.",
+      "A full line fan at the zero line and two of its rays are given."
+    ],
+    "background": []
+  },
+  {
+    "key": "local_of_flip",
+    "declaration": "Fan.local_of_flip",
+    "statement": "A flip preserves equality of second labels at the zero point.",
+    "quote": "Along all\nits rays the second vertices after $v$ have label $y$. The\nimage is a line fan, so all those vertices again have a common\nlabel by Lemma~\\ref{lem:linefan}.",
+    "dependencies": [
+      "prescribed_head",
+      "line_concurrence"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, k = 4r−5 and r ≥ 4 is even.",
+      "A flip is given."
+    ],
+    "background": []
+  },
+  {
+    "key": "propagate",
+    "declaration": "Fan.propagate",
+    "statement": "Preservation of equality of second labels at both endpoints of every generated frame gives one permutation per label type on the zero component.",
+    "quote": "Connectedness of the fixed\ncomponent now gives a single permutation for each type\nof label.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 1. An automorphism preserves those local equalities."
+    ],
+    "background": []
+  },
+  {
+    "key": "change_add",
+    "declaration": "Fan.change_add",
+    "statement": "The change in line labels is additive for a flip with global permutations.",
+    "quote": "If $f$ acts on line labels, use\npoint fans with prescribed $m=s+d$ for each $d\\ne0$.\nLemma~\\ref{lem:linefan} says that $f(s+d)+f(s)$ is independent\nof $s$. Setting $s=0$ proves additivity.",
+    "dependencies": [
+      "prescribed_shift",
+      "line_concurrence"
+    ],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, k = 4r−5 and r ≥ 4 is even.",
+      "A flip satisfying Global is given."
+    ],
+    "background": []
+  },
+  {
+    "key": "change_add_both",
+    "declaration": "Fan.change_add_both",
+    "statement": "Additivity on line labels for a flip and its inverse gives additivity on both types.",
+    "quote": "The inverse\ninterchange gives additivity for the other permutation too.",
+    "dependencies": [],
+    "assumptions": [
+      "F is a field.",
+      "k ≥ 1. A flip and its inverse act additively on the indicated labels."
+    ],
+    "background": []
+  },
+  {
+    "key": "no_reversal",
+    "declaration": "Fan.no_reversal",
+    "statement": "Injective maps fixing zero cannot exchange the two types of shear while preserving visible word equality.",
+    "quote": "After interchange the same calculation holds with directions\nreversed and parameters sent through the two permutations.\nAll intermediate distinguished coefficients remain nonzero.\nWriting the final parameter as $x'$ and the previous coefficient\nas $d'$, both $x'd'$ and $(x')^2d'$ are now visible. Their\nratio determines $x'$. The two different $x$ must therefore\nhave the same image, a contradiction.",
+    "dependencies": [],
+    "assumptions": [
+      "F is finite of characteristic two, q ≥ 4, r ≥ 4 is even.",
+      "Both parameter maps are injective and fix zero."
+    ],
+    "background": []
+  }
+]
