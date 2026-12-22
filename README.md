@@ -1,6 +1,11 @@
 # Automorphisms of the Lazebnik–Ustimenko graphs
 
-**Bernardo Quintero** · [Paper](automorphisms.pdf) · [LaTeX](automorphisms.tex) · [Lean](lean/Fan.lean) · [Claim map](validation/claims.json) · [Verification](validation/README.md)
+[![Verify the article package](https://github.com/king-tero/lazebnik-ustimenko-automorphism/actions/workflows/verify.yml/badge.svg)](https://github.com/king-tero/lazebnik-ustimenko-automorphism/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25534441.svg)](https://doi.org/10.5281/zenodo.25534441)
+
+**Bernardo Quintero** · [ORCID: 0009-0001-4667-150X](https://orcid.org/0009-0001-4667-150X) · **DOI:** [`10.5281/zenodo.25534441`](https://doi.org/10.5281/zenodo.25534441) · **certXiv:** [certxiv:2612.00165](https://certxiv.org/abs/certxiv:2612.00165)
+
+[Paper](automorphisms.pdf) · [LaTeX](automorphisms.tex) · [Lean](lean/Fan.lean) · [Claim map](validation/claims.json) · [Verification](validation/README.md)
 
 Can a symmetry of D(k,q) exchange a point and a line? For k ≥ 2 the answer is yes exactly when
 
